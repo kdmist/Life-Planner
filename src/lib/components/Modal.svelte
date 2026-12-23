@@ -25,11 +25,44 @@
 			if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
 		};
 	});
+
+	/** A half-filled form is not thrown away by a click outside or a swipe. */
+	const filling = () => !!dialog?.querySelector('form[data-editor]');
+
+	// On small screens the window is a sheet that can be pulled down by its top.
+	const SWIPE = 110;
+	let start = $state<number>();
+	let pulled = $state(0);
+
+	function grab(e: PointerEvent) {
+		const target = e.target as Element;
+		if (
+			!e.isPrimary ||
+			!target.closest('[data-grab]') ||
+			target.closest('button, a, input, label') ||
+			matchMedia('(min-width: 48rem)').matches ||
+			filling()
+		)
+			return;
+		start = e.clientY;
+		dialog?.setPointerCapture(e.pointerId);
+	}
+
+	function release(cancelled = false) {
+		if (start === undefined) return;
+		start = undefined;
+		if (pulled < SWIPE || cancelled) pulled = 0;
+		else onclose();
+	}
 </script>
 
 <dialog
 	bind:this={dialog}
-	class="m-auto h-dvh max-h-none w-dvw max-w-none overflow-hidden border-line bg-panel text-ink transition duration-200 outline-none backdrop:bg-black/70 backdrop:backdrop-blur-xs motion-safe:starting:translate-y-3 motion-safe:starting:opacity-0 md:h-[92dvh] md:w-[min(1280px,95vw)] md:rounded-2xl md:border md:shadow-2xl md:shadow-black"
+	class={[
+		'mx-0 mt-auto mb-0 h-[95dvh] max-h-none w-dvw max-w-none overflow-hidden rounded-t-2xl border-t border-line bg-panel text-ink outline-none backdrop:bg-black/70 backdrop:backdrop-blur-xs motion-safe:starting:translate-y-full motion-safe:starting:opacity-0 md:m-auto md:h-[92dvh] md:w-[min(1280px,95vw)] md:rounded-2xl md:border md:shadow-2xl md:shadow-black md:motion-safe:starting:translate-y-3',
+		start === undefined && 'transition duration-200'
+	]}
+	style:translate={pulled ? `0 ${pulled}px` : undefined}
 	tabindex="-1"
 	aria-label={label}
 	oncancel={(e) => {
@@ -37,9 +70,19 @@
 		onclose();
 	}}
 	onpointerdown={(e) => {
-		// A half-filled form is not thrown away by a click outside.
-		if (e.target === dialog && !dialog.querySelector('form[data-editor]')) onclose();
+		if (e.target === dialog && !filling()) onclose();
+		else grab(e);
 	}}
+	onpointermove={(e) => {
+		if (start !== undefined) pulled = Math.max(0, e.clientY - start);
+	}}
+	onpointerup={() => release()}
+	onpointercancel={() => release(true)}
 >
-	{@render children()}
+	<div class="flex h-full flex-col">
+		<div data-grab class="flex h-5 shrink-0 touch-none items-end justify-center md:hidden">
+			<span class="mb-1 h-1 w-10 rounded-full bg-white/25"></span>
+		</div>
+		<div class="min-h-0 flex-1">{@render children()}</div>
+	</div>
 </dialog>

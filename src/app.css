@@ -27,7 +27,7 @@
 
 @layer base {
 	html {
-		@apply scroll-pt-3.5 bg-canvas scheme-dark motion-safe:scroll-smooth;
+		@apply scroll-pt-17 bg-canvas scheme-dark motion-safe:scroll-smooth lg:scroll-pt-3.5;
 	}
 
 	* {

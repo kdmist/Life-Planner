@@ -2,7 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import type { IconName } from '#lib/icons.ts';
 	import { isShortcut } from '#lib/keys.ts';
-	import { iconButton } from '#lib/ui.ts';
+	import CloseButton from './CloseButton.svelte';
 	import Icon from './Icon.svelte';
 	import Toast from './Toast.svelte';
 
@@ -76,17 +76,22 @@
 {/snippet}
 
 <section class="@container relative flex h-full flex-col bg-panel" aria-label={title}>
-	<div class="flex flex-wrap items-center gap-x-3 gap-y-2.5 border-b border-line px-4.5 py-3 @4xl:min-h-15.25">
+	<!-- data-grab: on a phone Modal can be pulled down by this. -->
+	<div
+		data-grab={onclose && ''}
+		class={[
+			'flex flex-wrap items-center gap-x-3 gap-y-2.5 border-b border-line px-4.5 py-3 @4xl:min-h-15.25',
+			onclose && 'max-md:touch-none max-md:pt-1'
+		]}
+	>
 		<span class="text-[#a78bfa]"><Icon name={icon} size={22} /></span>
 		<h2 class="mr-auto text-lg font-semibold @4xl:mr-3">{title}</h2>
 		{#if onclose}
-			<button
-				class={[iconButton, '@4xl:order-last', !controls && '@4xl:ml-auto']}
-				aria-label="Close {title.toLowerCase()}"
+			<CloseButton
+				class={['max-md:-mr-1.5 @4xl:order-last', !controls && '@4xl:ml-auto']}
+				label="Close {title.toLowerCase()}"
 				onclick={onclose}
-			>
-				<Icon name="close" size={19} />
-			</button>
+			/>
 		{/if}
 		{@render controls?.()}
 	</div>

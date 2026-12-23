@@ -1,4 +1,5 @@
 <script lang="ts">
+	import CloseButton from '../CloseButton.svelte';
 	import HuePicker from '../HuePicker.svelte';
 	import Icon from '../Icon.svelte';
 	import PinButton from './PinButton.svelte';
@@ -32,6 +33,7 @@
 				bind:value={note.title}
 			/>
 			<PinButton {id} />
+			<CloseButton class="max-md:-mr-1.5" label="Close note" onclick={onclose} />
 		</div>
 		<textarea
 			class="min-h-60 w-full flex-1 resize-none bg-transparent text-[15px] leading-relaxed outline-none placeholder:text-dim"

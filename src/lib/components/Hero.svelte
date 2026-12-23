@@ -33,7 +33,7 @@
 	});
 </script>
 
-<header class="relative z-10 h-65 border-b border-line md:h-75" id="home">
+<header class="relative z-10 h-55 border-b border-line md:h-75" id="home">
 	<div
 		class="absolute inset-0 overflow-hidden after:absolute after:inset-0 after:bg-linear-to-r after:from-canvas/80 after:via-canvas/25 after:to-transparent"
 	>
@@ -89,7 +89,7 @@
 		</button>
 		<a
 			href="/settings"
-			class="rounded-full hover:ring-2 hover:ring-white/30"
+			class="hidden rounded-full hover:ring-2 hover:ring-white/30 lg:block"
 			title="Settings"
 			aria-label="Settings"
 			onclick={(e) => openSection(e, 'settings')}

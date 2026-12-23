@@ -12,6 +12,7 @@
 	import TodaysFocus from '#lib/components/TodaysFocus.svelte';
 	import WeekGoals from '#lib/components/WeekGoals.svelte';
 	import { page } from '$app/state';
+	import TopBar from '#lib/components/TopBar.svelte';
 	import Toast from '#lib/components/Toast.svelte';
 	import { addDays, formatCountdown, formatDay, formatMinutes, weekOf } from '#lib/dates.ts';
 	import { headline } from '#lib/planner.ts';
@@ -74,6 +75,7 @@
 </svelte:head>
 
 <div class="mx-auto max-w-370">
+	<TopBar />
 	<div class="grid grid-cols-1 lg:grid-cols-[196px_minmax(0,1fr)] xl:grid-cols-[236px_minmax(0,1fr)]">
 		<Sidebar />
 		<div class="min-w-0">

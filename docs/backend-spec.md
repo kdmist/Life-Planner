@@ -1,6 +1,6 @@
 # Life Planner backend: specification
 
-Status: built on 23 December 2026 and tested on a local database. The tables are in Neon since the same day. Not yet tried with real Google sign-in or Vercel.
+Status: built on 23 December 2026 and tested on a local database. Live the same day at https://life-planner-ke.vercel.app: Google sign-in and saving a task to Neon work.
 
 ## 1. What we are building
 

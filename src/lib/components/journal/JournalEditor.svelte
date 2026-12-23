@@ -1,4 +1,5 @@
 <script lang="ts">
+	import CloseButton from '../CloseButton.svelte';
 	import Icon from '../Icon.svelte';
 	import { hue } from '#lib/hue.ts';
 	import { startInField } from '#lib/keys.ts';
@@ -25,7 +26,8 @@
 				max={planner.today}
 				bind:value={() => entry.date, (day) => day && (entry.date = day)}
 			/>
-			<fieldset class="flex gap-1.5">
+			<CloseButton class="ml-auto max-md:-mr-1.5" label="Close entry" onclick={onclose} />
+			<fieldset class="flex w-full gap-1.5">
 				<legend class="sr-only">How was the day?</legend>
 				{#each Object.keys(moods) as Mood[] as key (key)}
 					{const mood = $derived(moods[key])}

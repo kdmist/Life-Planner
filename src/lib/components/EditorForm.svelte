@@ -1,7 +1,8 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { startInField } from '#lib/keys.ts';
-	import { dangerButton, iconButton, primaryButton, quietButton } from '#lib/ui.ts';
+	import { dangerButton, primaryButton, quietButton } from '#lib/ui.ts';
+	import CloseButton from './CloseButton.svelte';
 	import Icon from './Icon.svelte';
 
 	let {
@@ -35,9 +36,7 @@
 >
 	<div class="flex items-center justify-between">
 		<h3 class="text-base font-semibold">{title}</h3>
-		<button type="button" class={iconButton} aria-label="Close form" onclick={oncancel}>
-			<Icon name="close" size={17} />
-		</button>
+		<CloseButton class="max-md:-mr-1.5" label="Close form" onclick={oncancel} />
 	</div>
 
 	{@render children()}
