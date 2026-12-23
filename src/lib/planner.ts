@@ -19,7 +19,6 @@ export const nav: { label: string; icon: IconName; href: string }[] = [
 	{ label: 'Notes', icon: 'note', href: '/notes' },
 	{ label: 'Focus', icon: 'clock', href: '/focus' },
 	{ label: 'Finances', icon: 'wallet', href: '/finances' },
-	{ label: 'Study', icon: 'graduation', href: '/study' },
 	{ label: 'Settings', icon: 'settings', href: '/settings' },
 ];
 

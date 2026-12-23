@@ -11,7 +11,6 @@ declare global {
 				| 'notes'
 				| 'focus'
 				| 'finances'
-				| 'study'
 				| 'settings';
 			/** Day the calendar opens on, YYYY-MM-DD */
 			date?: string;

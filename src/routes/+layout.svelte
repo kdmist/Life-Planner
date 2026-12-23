@@ -13,7 +13,6 @@
 	import Modal from '#lib/components/Modal.svelte';
 	import NotesView from '#lib/components/notes/NotesView.svelte';
 	import SettingsView from '#lib/components/settings/SettingsView.svelte';
-	import StudyView from '#lib/components/study/StudyView.svelte';
 	import TasksView from '#lib/components/tasks/TasksView.svelte';
 	import type { Section } from '#lib/open.ts';
 	import { planner } from '#lib/store.svelte.ts';
@@ -31,7 +30,6 @@
 		notes: { label: 'Notes', View: NotesView },
 		focus: { label: 'Focus', View: FocusView },
 		finances: { label: 'Finances', View: FinanceView },
-		study: { label: 'Study', View: StudyView },
 		settings: { label: 'Settings', View: SettingsView }
 	};
 

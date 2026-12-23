@@ -10,7 +10,6 @@
 	import QuoteCard from '#lib/components/QuoteCard.svelte';
 	import Sidebar from '#lib/components/Sidebar.svelte';
 	import StatCard from '#lib/components/StatCard.svelte';
-	import StudyOverview from '#lib/components/StudyOverview.svelte';
 	import TodaysFocus from '#lib/components/TodaysFocus.svelte';
 	import WeekGoals from '#lib/components/WeekGoals.svelte';
 	import { page } from '$app/state';
@@ -62,7 +61,6 @@
 			.map(({ id, title }) => found('goals', 'Weekly goal', id, title)),
 		...planner.notes.map((note) => found('notes', 'Note', note.id, headline(note))),
 		...planner.journal.map((entry) => found('journal', 'Journal', entry.id, headline(entry))),
-		...data.studies.map(({ id, area }) => found('study', 'Study', id, area)),
 		...data.budgets.map(({ id, name }) => found('finances', 'Budget', id, name)),
 		...data.debts.map(({ id, person }) => found('finances', 'Debt', id, person)),
 		...data.savings.map(({ id, title }) => found('finances', 'Saving', id, title)),
@@ -140,7 +138,6 @@
 			<HabitsTracker />
 			<GoalsOverview />
 			<MoneyCard />
-			<StudyOverview />
 			<div
 				class="grid grid-cols-1 gap-3.5 md:col-span-2 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"
 			>

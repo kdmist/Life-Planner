@@ -28,11 +28,12 @@
 	const iOwe = $derived(owing(debts, 'owe'));
 </script>
 
-<Card title="Finances" icon="wallet" iconClass="text-orange" id="finances" class="flex flex-col">
+<Card title="Finances" icon="wallet" iconClass="text-orange" id="finances" class="flex flex-col md:col-span-2">
 	{#snippet actions()}
 		<span class="text-xs text-soft">{formatDay(planner.today, { month: 'long' })}</span>
 	{/snippet}
 
+	<div class="mb-auto gap-x-8 md:grid md:grid-cols-2">
 	<div class="flex items-center gap-4">
 		<Ring pct={used} color={used >= 100 ? 'red' : 'green'} class="size-18">
 			<span class="block text-center text-[10px] leading-tight text-muted">
@@ -54,7 +55,7 @@
 		</div>
 	</div>
 
-	<ul class="mt-5 mb-auto space-y-3.5">
+	<ul class="mt-5 space-y-3.5 md:mt-0">
 		{#each top as { budget, amount } (budget.id)}
 			{const share = $derived(pct(amount, budget.limit!))}
 			<li>
@@ -69,6 +70,7 @@
 		{/each}
 	</ul>
 
+	</div>
 	{#if iOwe}
 		<p class="mt-4 border-t border-hairline pt-3 text-xs text-muted">
 			You still owe <span class="text-danger tabular-nums">{money(iOwe)}</span>
