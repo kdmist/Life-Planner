@@ -3,7 +3,7 @@
 </svelte:head>
 
 <main class="mx-auto max-w-160 px-4.5 py-12 text-[15px] leading-relaxed text-soft [&_h2]:mt-9 [&_h2]:mb-2 [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:text-ink [&_li]:mt-1.5 [&_p]:mt-3 [&_ul]:list-disc [&_ul]:pl-5">
-	<a class="text-[13px] text-[#b3abff] hover:text-white" href="/">← Back to your planner</a>
+	<a class="text-[13px] text-accent hover:text-ink" href="/">← Back to your planner</a>
 	<h1 class="mt-5 text-3xl font-bold text-ink">Privacy</h1>
 
 	<h2>Without an account</h2>

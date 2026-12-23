@@ -23,7 +23,7 @@
 </script>
 
 <li
-	class={['flex items-center gap-1 px-4.5 text-[13.5px] hover:bg-white/3', active && 'bg-purple/15']}
+	class={['flex items-center gap-1 px-4.5 text-[13.5px] hover:bg-over/3', active && 'bg-purple/15']}
 >
 	<Checkbox
 		checked={!!task.doneOn}
@@ -42,7 +42,7 @@
 		</span>
 		{#if showDue && task.due}
 			<span
-				class={['shrink-0 text-xs', planner.isLate(task) ? 'text-[#ff8095]' : 'text-muted']}
+				class={['shrink-0 text-xs', planner.isLate(task) ? 'text-danger' : 'text-muted']}
 			>
 				{relativeDay(task.due, planner.today)}
 			</span>

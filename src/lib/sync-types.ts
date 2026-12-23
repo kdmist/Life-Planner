@@ -9,6 +9,12 @@ export const kinds = [
 	'entry',
 	'note',
 	'session',
+	'transaction',
+	'budget',
+	'debt',
+	'saving',
+	'investment',
+	'study',
 	'settings'
 ] as const;
 export type Kind = (typeof kinds)[number];

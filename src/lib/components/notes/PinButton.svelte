@@ -9,7 +9,7 @@
 
 {#if note}
 	<button
-		class="grid size-8 place-items-center rounded-lg text-dim hover:bg-white/8 hover:text-white aria-pressed:text-[#b3abff]"
+		class="grid size-8 place-items-center rounded-lg text-dim hover:bg-over/8 hover:text-ink aria-pressed:text-accent"
 		aria-pressed={!!note.pinned}
 		aria-label="Pin this note"
 		title={note.pinned ? 'Unpin' : 'Pin to the top and the homepage'}

@@ -14,14 +14,14 @@
 
 	const name = $props.id();
 	const swatch =
-		'size-7 cursor-pointer rounded-full border-2 border-transparent bg-clip-content p-0.5 has-checked:border-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-purple';
+		'size-7 cursor-pointer rounded-full border-2 border-transparent bg-clip-content p-0.5 has-checked:border-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-purple';
 </script>
 
 <fieldset>
 	<legend class={fieldLabel}>Colour</legend>
 	<div class="flex flex-wrap gap-2.5">
 		{#if none}
-			<label class="{swatch} bg-[#2a3145]">
+			<label class="{swatch} bg-line">
 				<input
 					type="radio"
 					class="sr-only"

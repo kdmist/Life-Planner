@@ -72,7 +72,7 @@
 			autocomplete="off"
 		/>
 		{#if tried && !title.trim()}
-			<p class="mt-1.5 text-xs text-[#ff8095]" role="alert">Give the goal a name.</p>
+			<p class="mt-1.5 text-xs text-danger" role="alert">Give the goal a name.</p>
 		{/if}
 	</div>
 
@@ -118,7 +118,7 @@
 		</ul>
 		<button
 			type="button"
-			class="flex h-9 items-center gap-2.5 rounded-md pr-2.5 pl-0.5 text-[13px] text-[#a9a4e8] hover:text-white"
+			class="flex h-9 items-center gap-2.5 rounded-md pr-2.5 pl-0.5 text-[13px] text-accent hover:text-ink"
 			onclick={() => milestones.push({ id: newId(), text: '', done: false })}
 		>
 			<Icon name="plus" size={14} />Add milestone

@@ -28,7 +28,13 @@ const lists = {
 	weekGoal: 'weekGoals',
 	entry: 'journal',
 	note: 'notes',
-	session: 'sessions'
+	session: 'sessions',
+	transaction: 'transactions',
+	budget: 'budgets',
+	debt: 'debts',
+	saving: 'savings',
+	investment: 'investments',
+	study: 'studies'
 } as const satisfies Partial<Record<Kind, keyof Content>>;
 type ListKind = keyof typeof lists;
 const listKinds = Object.keys(lists) as ListKind[];

@@ -113,7 +113,7 @@
 	{#snippet controls()}
 		<div class="flex w-full items-center gap-1 @4xl:mr-auto @4xl:w-auto">
 			<button
-				class="mr-1 h-9 rounded-lg border border-line px-3 text-[13px] hover:bg-white/8"
+				class="mr-1 h-9 rounded-lg border border-line px-3 text-[13px] hover:bg-over/8"
 				title="Today (T)"
 				onclick={() => show(planner.today)}
 			>
@@ -135,7 +135,7 @@
 		>
 			{#each views as v (v)}
 				<button
-					class="flex-1 rounded-md px-3.5 py-1.5 text-[13px] text-soft hover:text-white aria-pressed:bg-[#4f3fd6] aria-pressed:text-white"
+					class="flex-1 rounded-md px-3.5 py-1.5 text-[13px] text-soft hover:text-ink aria-pressed:bg-[#4f3fd6] aria-pressed:text-white"
 					aria-pressed={view === v}
 					title="{v} ({v[0]})"
 					onclick={() => setView(v)}

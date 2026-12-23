@@ -28,20 +28,34 @@ import {
 	emptyContent,
 	everyDay,
 	newTimer,
+	sampleBudgets,
 	sampleContent,
 	standardTags,
+	type Budget,
+	type BudgetDraft,
 	type Content,
+	type Debt,
+	type DebtDraft,
 	type Goal,
 	type GoalDraft,
 	type Habit,
 	type HabitDraft,
+	type Investment,
+	type InvestmentDraft,
 	type Milestone,
 	type PlannerData,
+	type Saving,
+	type SavingDraft,
 	type Session,
+	type Study,
+	type StudyDraft,
 	type Tag,
 	type Task,
 	type TaskDraft,
 	type TimerMode,
+	type Topic,
+	type Transaction,
+	type TransactionDraft,
 	type WeekGoal,
 	type WeekGoalDraft
 } from '#lib/planner.ts';
@@ -100,13 +114,18 @@ function load(today: string, account: Account | null): PlannerData & { sync: Syn
 		sync: { rev: 0, unsent: {} },
 		...saved
 	};
-	upgrade(data, today);
+	upgrade(data, today, !saved || !('budgets' in saved));
 	return data;
 }
 
 /** Fills in what earlier versions did not save yet. */
-function upgrade(data: PlannerData, today: string) {
+function upgrade(data: PlannerData, today: string, firstMoney: boolean) {
 	data.settings = { ...defaultSettings, ...data.settings };
+	// Finances and study came later: a planner saved before has none of these lists.
+	const lists = ['transactions', 'budgets', 'debts', 'savings', 'investments', 'studies'] as const;
+	for (const list of lists) data[list] ??= [];
+	// Spending categories to start with, so the first expense has somewhere to go.
+	if (firstMoney && !data.budgets.length) data.budgets = sampleBudgets();
 	data.habits = data.habits.map((h) => ({ ...h, id: h.id ?? newId(), days: h.days ?? everyDay }));
 	data.weekGoals = data.weekGoals.map((g) => ({
 		...g,
@@ -611,6 +630,168 @@ class Planner {
 			item.id !== keep && isBlank(item);
 		if (notes.some(drop)) this.data.notes = notes.filter((n) => !drop(n));
 		if (journal.some(drop)) this.data.journal = journal.filter((e) => !drop(e));
+	}
+
+	// Finances
+
+	/** Newest first, then by the order they were added */
+	transactions = $derived(
+		this.data.transactions.toSorted((a, b) => b.date.localeCompare(a.date) || (a.id < b.id ? 1 : -1))
+	);
+
+	budgetOf(id?: string) {
+		return this.data.budgets.find((b) => b.id === id);
+	}
+
+	addTransaction(draft: TransactionDraft) {
+		const id = newId();
+		this.#change(`Logged “${draft.title}”`, () => {
+			this.data.transactions.push({ ...draft, id });
+		});
+		return id;
+	}
+
+	editTransaction(transaction: Transaction, draft: TransactionDraft) {
+		this.#change('Saved', () =>
+			Object.assign(this.#current(this.data.transactions, transaction), draft)
+		);
+	}
+
+	deleteTransaction(transaction: Transaction) {
+		this.#change(`Deleted “${transaction.title}”`, () => {
+			this.data.transactions = this.data.transactions.filter((t) => t.id !== transaction.id);
+		});
+	}
+
+	addBudget(draft: BudgetDraft) {
+		const id = newId();
+		this.#change(`Added “${draft.name}”`, () => {
+			this.data.budgets.push({ ...draft, id });
+		});
+		return id;
+	}
+
+	editBudget(budget: Budget, draft: BudgetDraft) {
+		this.#change('Budget saved', () => Object.assign(this.#current(this.data.budgets, budget), draft));
+	}
+
+	/** Expenses in the category stay, without a category. */
+	deleteBudget(budget: Budget) {
+		this.#change(`Deleted “${budget.name}”`, () => {
+			this.data.budgets = this.data.budgets.filter((b) => b.id !== budget.id);
+			for (const t of this.data.transactions) if (t.category === budget.id) t.category = undefined;
+		});
+	}
+
+	addDebt(draft: DebtDraft) {
+		const id = newId();
+		this.#change(`Added “${draft.person}”`, () => {
+			this.data.debts.push({ ...draft, id });
+		});
+		return id;
+	}
+
+	editDebt(debt: Debt, draft: DebtDraft) {
+		this.#change('Debt saved', () => Object.assign(this.#current(this.data.debts, debt), draft));
+	}
+
+	toggleDebt(debt: Debt) {
+		this.#change(debt.settled ? `“${debt.person}” is open again` : `Settled “${debt.person}”`, () => {
+			debt.settled = !debt.settled;
+			if (debt.settled) debt.paid = debt.total;
+		});
+	}
+
+	deleteDebt(debt: Debt) {
+		this.#change(`Deleted “${debt.person}”`, () => {
+			this.data.debts = this.data.debts.filter((d) => d.id !== debt.id);
+		});
+	}
+
+	addSaving(draft: SavingDraft) {
+		const id = newId();
+		this.#change(`Added “${draft.title}”`, () => {
+			this.data.savings.push({ ...draft, id });
+		});
+		return id;
+	}
+
+	editSaving(saving: Saving, draft: SavingDraft) {
+		this.#change('Saved', () => Object.assign(this.#current(this.data.savings, saving), draft));
+	}
+
+	deleteSaving(saving: Saving) {
+		this.#change(`Deleted “${saving.title}”`, () => {
+			this.data.savings = this.data.savings.filter((s) => s.id !== saving.id);
+		});
+	}
+
+	addInvestment(draft: InvestmentDraft) {
+		const id = newId();
+		this.#change(`Added “${draft.title}”`, () => {
+			this.data.investments.push({ ...draft, id });
+		});
+		return id;
+	}
+
+	editInvestment(investment: Investment, draft: InvestmentDraft) {
+		this.#change('Saved', () =>
+			Object.assign(this.#current(this.data.investments, investment), draft)
+		);
+	}
+
+	deleteInvestment(investment: Investment) {
+		this.#change(`Deleted “${investment.title}”`, () => {
+			this.data.investments = this.data.investments.filter((i) => i.id !== investment.id);
+		});
+	}
+
+	// Study
+
+	addStudy(draft: StudyDraft) {
+		const id = newId();
+		this.#change(`Added “${draft.area}”`, () => {
+			this.data.studies.push({ ...draft, id });
+		});
+		return id;
+	}
+
+	editStudy(study: Study, draft: StudyDraft) {
+		this.#change('Saved', () => Object.assign(this.#current(this.data.studies, study), draft));
+	}
+
+	deleteStudy(study: Study) {
+		this.#change(`Deleted “${study.area}”`, () => {
+			this.data.studies = this.data.studies.filter((s) => s.id !== study.id);
+		});
+	}
+
+	addTopic(study: Study, text: string) {
+		this.#change(`Added “${text}”`, () => {
+			study.topics.push({ id: newId(), text, done: false });
+			if (study.status === 'planned') study.status = 'studying';
+		});
+	}
+
+	/** Ticking a topic also notes that the area was studied today. */
+	toggleTopic(study: Study, topic: Topic) {
+		const { done, text } = topic;
+		this.#change(done ? `“${text}” is open again` : `Done: “${text}”`, () => {
+			topic.done = !done;
+			if (!done) {
+				study.lastStudied = this.today;
+				if (study.status === 'planned') study.status = 'studying';
+			}
+			if (study.topics.every((t) => t.done)) study.status = 'done';
+			else if (study.status === 'done') study.status = 'studying';
+		});
+	}
+
+	studiedToday(study: Study) {
+		this.#change(`Studied ${study.area} today`, () => {
+			study.lastStudied = this.today;
+			if (study.status === 'planned') study.status = 'studying';
+		});
 	}
 
 	focusMinutes(days: string[]) {

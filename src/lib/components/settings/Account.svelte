@@ -164,8 +164,8 @@
 {/if}
 
 {#if error}
-	<p class="mt-3 text-xs text-[#ff8095]" role="alert">{error}</p>
+	<p class="mt-3 text-xs text-danger" role="alert">{error}</p>
 {/if}
 <p class="mt-4 text-xs text-muted">
-	<a class="underline hover:text-white" href="/privacy">What we store, and who can see it</a>
+	<a class="underline hover:text-ink" href="/privacy">What we store, and who can see it</a>
 </p>

@@ -22,7 +22,7 @@
 		<Logo class="size-7.5" />Life Planner
 	</a>
 	<button
-		class="relative ml-auto grid size-11 place-items-center rounded-full hover:bg-white/8"
+		class="relative ml-auto grid size-11 place-items-center rounded-full hover:bg-over/8"
 		aria-label={sync.message ? `Open menu. ${sync.message}` : 'Open menu'}
 		aria-haspopup="dialog"
 		onclick={() => menu?.showModal()}

@@ -24,7 +24,7 @@
 </script>
 
 <div class="p-4.5">
-	<p class="h-4.5 text-xs text-[#a9a4e8]">{nearby}</p>
+	<p class="h-4.5 text-xs text-accent">{nearby}</p>
 	<h3 class="text-base font-semibold">
 		{formatDay(day, { weekday: 'long', day: 'numeric', month: 'long' })}
 	</h3>
@@ -66,7 +66,7 @@
 	</ul>
 
 	<button
-		class="mt-2.5 flex h-9 items-center gap-2.5 rounded-md pr-2.5 pl-0.5 text-[13px] text-[#a9a4e8] hover:text-white"
+		class="mt-2.5 flex h-9 items-center gap-2.5 rounded-md pr-2.5 pl-0.5 text-[13px] text-accent hover:text-ink"
 		onclick={oncreate}
 	>
 		<Icon name="plus" size={14} />Add event

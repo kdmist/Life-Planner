@@ -8,7 +8,7 @@
 	import Segmented from '../Segmented.svelte';
 	import Account from './Account.svelte';
 	import Confirm from './Confirm.svelte';
-	import { scenes } from '#lib/planner.ts';
+	import { currencies, scenes, type Theme } from '#lib/planner.ts';
 	import { planner } from '#lib/store.svelte.ts';
 	import { dangerButton, field, fieldLabel, quietButton } from '#lib/ui.ts';
 
@@ -16,6 +16,11 @@
 
 	const settings = $derived(planner.data.settings);
 	const skyNames = { dusk: 'Dusk', violet: 'Violet', night: 'Night', dawn: 'Dawn' };
+	const themeOptions: { value: Theme; label: string }[] = [
+		{ value: 'dark', label: 'Dark' },
+		{ value: 'light', label: 'Light' },
+		{ value: 'system', label: 'Same as device' }
+	];
 
 	let photoError = $state('');
 	let confirming = $state<'sample' | 'clear' | 'sign-out' | 'delete' | null>(null);
@@ -115,7 +120,7 @@
 				</div>
 			</div>
 			{#if photoError}
-				<p class="mt-2 text-xs text-[#ff8095]" role="alert">{photoError}</p>
+				<p class="mt-2 text-xs text-danger" role="alert">{photoError}</p>
 			{/if}
 			<div class="mt-5 space-y-5">
 				<div>
@@ -136,13 +141,20 @@
 		</section>
 
 		<section>
+			{@render group('Appearance')}
+			<div class="max-w-90">
+				<Segmented legend="Theme" options={themeOptions} bind:value={planner.data.settings.theme} />
+			</div>
+		</section>
+
+		<section>
 			{@render group('Homepage and calendar')}
 			<fieldset>
 				<legend class={fieldLabel}>Sky</legend>
 				<div class="grid grid-cols-2 gap-3 @xl:grid-cols-4">
 					{#each scenes as scene (scene)}
 						<label
-							class="cursor-pointer overflow-hidden rounded-xl border-2 border-line text-center text-xs text-soft has-checked:border-purple has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-purple"
+							class="cursor-pointer overflow-hidden rounded-xl border-2 border-line text-center text-xs text-soft has-checked:border-purple has-checked:text-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-purple"
 						>
 							<input
 								type="radio"
@@ -167,6 +179,19 @@
 					bind:value={planner.data.settings.weekStart}
 				/>
 			</div>
+		</section>
+
+		<section>
+			{@render group('Finances')}
+			<div class="max-w-70">
+				<label class={fieldLabel} for="settings-currency">Currency</label>
+				<select id="settings-currency" class={field} bind:value={planner.data.settings.currency}>
+					{#each currencies as code (code)}
+						<option value={code}>{code}</option>
+					{/each}
+				</select>
+			</div>
+			<p class="mt-2 text-xs text-muted">Amounts you already logged keep their numbers.</p>
 		</section>
 
 		<section>

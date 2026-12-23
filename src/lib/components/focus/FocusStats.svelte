@@ -85,7 +85,7 @@
 							style="height: {(bar.minutes / (top * 60)) * 100}%"
 						>
 							<span
-								class="absolute bottom-full left-1/2 z-10 mb-1.5 hidden -translate-x-1/2 rounded-md bg-[#1a2030] px-1.5 py-0.5 text-[11px] whitespace-nowrap group-hover:block group-aria-pressed:block"
+								class="absolute bottom-full left-1/2 z-10 mb-1.5 hidden -translate-x-1/2 rounded-md bg-raised px-1.5 py-0.5 text-[11px] whitespace-nowrap group-hover:block group-aria-pressed:block"
 							>
 								{formatMinutes(bar.minutes)}
 							</span>

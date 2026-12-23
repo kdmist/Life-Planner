@@ -107,8 +107,8 @@
 					<div class="min-w-0 space-y-1 border-l border-hairline p-1.5">
 						<button
 							class={[
-								'flex w-full items-center justify-center gap-2 rounded-md py-1 text-xs text-soft hover:bg-white/5',
-								day === selected && days.length > 1 && 'bg-white/5'
+								'flex w-full items-center justify-center gap-2 rounded-md py-1 text-xs text-soft hover:bg-over/5',
+								day === selected && days.length > 1 && 'bg-over/5'
 							]}
 							onclick={() => onselect(day)}
 						>
@@ -134,7 +134,7 @@
 						{#if planner.tasksDue(day).length}
 							{const due = $derived(planner.tasksDue(day).length)}
 							<button
-								class="flex h-5.5 w-full items-center gap-1.5 rounded-[5px] border border-line px-1.5 text-[11.5px] text-soft hover:text-white"
+								class="flex h-5.5 w-full items-center gap-1.5 rounded-[5px] border border-line px-1.5 text-[11.5px] text-soft hover:text-ink"
 								onclick={() => onselect(day)}
 							>
 								<Icon name="tasks" size={11} stroke={2.2} />
@@ -169,7 +169,7 @@
 				{#each days as day (day)}
 					<div class="relative min-w-0 border-l border-hairline">
 						<button
-							class="absolute inset-0 -outline-offset-2 hover:bg-white/2"
+							class="absolute inset-0 -outline-offset-2 hover:bg-over/2"
 							aria-label="Add event on {formatDay(day, { weekday: 'long', day: 'numeric', month: 'long' })}"
 							onclick={(e) => createAt(e, day)}
 						></button>
@@ -178,7 +178,7 @@
 							{const dragging = $derived(item === drag)}
 							<button
 								class={[
-									'group absolute flex flex-col overflow-hidden rounded-md border border-(--c)/50 bg-[color-mix(in_oklab,var(--c)_32%,#0a0c14)] px-2 py-1 text-left text-[11.5px] leading-snug hover:brightness-115',
+									'group absolute flex flex-col overflow-hidden rounded-md border border-(--c)/50 bg-[color-mix(in_oklab,var(--c)_32%,var(--color-panel))] px-2 py-1 text-left text-[11.5px] leading-snug hover:brightness-115',
 									dragging && 'z-10 cursor-grabbing shadow-xl shadow-black/60 brightness-125'
 								]}
 								style="{hue(item.event.hue)}; top: {(item.start / 60) * HOUR + 1}px; height: {Math.max(
@@ -197,7 +197,7 @@
 								</span>
 								<!-- svelte-ignore a11y_no_static_element_interactions (mouse shortcut; the editor sets the end time too) -->
 								<span
-									class="absolute inset-x-0 bottom-0 h-1.5 cursor-ns-resize group-hover:bg-white/25"
+									class="absolute inset-x-0 bottom-0 h-1.5 cursor-ns-resize group-hover:bg-over/25"
 									onpointerdown={(e) => dragEvent(e, item, true)}
 								></span>
 							</button>

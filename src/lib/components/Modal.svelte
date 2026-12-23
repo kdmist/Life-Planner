@@ -81,7 +81,7 @@
 >
 	<div class="flex h-full flex-col">
 		<div data-grab class="flex h-5 shrink-0 touch-none items-end justify-center md:hidden">
-			<span class="mb-1 h-1 w-10 rounded-full bg-white/25"></span>
+			<span class="mb-1 h-1 w-10 rounded-full bg-over/25"></span>
 		</div>
 		<div class="min-h-0 flex-1">{@render children()}</div>
 	</div>

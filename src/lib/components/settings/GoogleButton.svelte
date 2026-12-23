@@ -3,7 +3,7 @@
 </script>
 
 <button
-	class="flex h-10 items-center gap-3 rounded-lg border border-[#8e918f] bg-[#131314] px-3.5 text-[13.5px] font-medium text-[#e3e3e3] hover:bg-[#1f1f20] disabled:opacity-60"
+	class="flex h-10 items-center gap-3 rounded-lg border border-gline bg-gbg px-3.5 text-[13.5px] font-medium text-gfg hover:brightness-110 disabled:opacity-60"
 	disabled={busy}
 	{onclick}
 >

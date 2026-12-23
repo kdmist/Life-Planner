@@ -16,7 +16,7 @@
 
 	const levels: Priority[] = [3, 2, 1];
 	const choice =
-		'flex shrink-0 items-center gap-2 rounded-lg border border-line px-2.5 py-1.5 text-[13px] whitespace-nowrap text-soft hover:bg-white/5 hover:text-white aria-pressed:border-purple/50 aria-pressed:bg-purple/20 aria-pressed:text-white @4xl:w-full @4xl:border-transparent';
+		'flex shrink-0 items-center gap-2 rounded-lg border border-line px-2.5 py-1.5 text-[13px] whitespace-nowrap text-soft hover:bg-over/5 hover:text-ink aria-pressed:border-purple/50 aria-pressed:bg-purple/20 aria-pressed:text-ink @4xl:w-full @4xl:border-transparent';
 	const count = 'ml-auto text-xs text-muted';
 	const heading = 'hidden px-2.5 pb-1.5 text-xs text-muted @4xl:block';
 </script>

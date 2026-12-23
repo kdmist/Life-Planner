@@ -95,7 +95,7 @@
 			autocomplete="off"
 		/>
 		{#if tried && !name.trim()}
-			<p class="mt-1.5 text-xs text-[#ff8095]" role="alert">Give the habit a name.</p>
+			<p class="mt-1.5 text-xs text-danger" role="alert">Give the habit a name.</p>
 		{/if}
 	</div>
 
@@ -110,7 +110,7 @@
 			{/each}
 		</div>
 		{#if tried && !days.length}
-			<p class="mt-1.5 text-xs text-[#ff8095]" role="alert">Pick at least one day.</p>
+			<p class="mt-1.5 text-xs text-danger" role="alert">Pick at least one day.</p>
 		{/if}
 	</fieldset>
 

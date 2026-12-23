@@ -146,7 +146,7 @@
 								>
 									<button
 										class={[
-											'flex w-36 items-center gap-2.5 py-3 pr-2 pl-4.5 text-left -outline-offset-2 hover:bg-white/3 @xl:w-44',
+											'flex w-36 items-center gap-2.5 py-3 pr-2 pl-4.5 text-left -outline-offset-2 hover:bg-over/3 @xl:w-44',
 											active && 'bg-purple/15'
 										]}
 										onclick={() => (editor = { habit })}

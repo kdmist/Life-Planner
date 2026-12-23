@@ -19,7 +19,7 @@
 			<li>
 				<a
 					href={item.href}
-					class="flex items-center gap-3 rounded-[9px] border border-transparent px-3 py-3 text-soft hover:bg-white/5 hover:text-white aria-[current]:border-purple/40 aria-[current]:bg-purple/25 aria-[current]:text-white max-lg:text-[15px] lg:py-2.5"
+					class="flex items-center gap-3 rounded-[9px] border border-transparent px-3 py-3 text-soft hover:bg-over/5 hover:text-ink aria-[current]:border-purple/40 aria-[current]:bg-purple/25 aria-[current]:text-ink max-lg:text-[15px] lg:py-2.5"
 					aria-current={current === item.href ? 'page' : undefined}
 					onclick={onfollow}
 				>
@@ -34,7 +34,7 @@
 {#if PLANNER_GOOGLE_CLIENT_ID && (sync.message || !planner.account)}
 	<a
 		href="/settings"
-		class="mt-5 flex items-center gap-3 rounded-[9px] border border-line px-3 py-2.5 text-[12.5px] leading-snug text-soft hover:text-white"
+		class="mt-5 flex items-center gap-3 rounded-[9px] border border-line px-3 py-2.5 text-[12.5px] leading-snug text-soft hover:text-ink"
 		onclick={(e) => {
 			onfollow?.();
 			openSection(e, 'settings');

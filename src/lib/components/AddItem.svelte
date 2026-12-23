@@ -38,7 +38,7 @@
 	</form>
 {:else}
 	<button
-		class="flex h-8.5 items-center gap-2.5 rounded-md pr-2.5 pl-0.5 text-[13px] text-[#a9a4e8] hover:text-white"
+		class="flex h-8.5 items-center gap-2.5 rounded-md pr-2.5 pl-0.5 text-[13px] text-accent hover:text-ink"
 		onclick={show}
 	>
 		<Icon name="plus" size={14} />{label}

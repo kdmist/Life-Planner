@@ -84,7 +84,7 @@
 			onclose && 'max-md:touch-none max-md:pt-1'
 		]}
 	>
-		<span class="text-[#a78bfa]"><Icon name={icon} size={22} /></span>
+		<span class="text-accent"><Icon name={icon} size={22} /></span>
 		<h2 class="mr-auto text-lg font-semibold @4xl:mr-3">{title}</h2>
 		{#if onclose}
 			<CloseButton

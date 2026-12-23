@@ -41,7 +41,7 @@
 	</div>
 
 	<div class="absolute inset-x-4 top-4 z-10 flex items-center justify-end gap-2 md:gap-3.5">
-		<time class="hidden text-[12.5px] md:block" datetime={planner.today}>{date}</time>
+		<time class="hidden text-[12.5px] text-white md:block" datetime={planner.today}>{date}</time>
 		<div
 			class="relative flex h-9.5 flex-1 items-center gap-2 rounded-[10px] border border-line bg-side/90 px-3 text-muted focus-within:border-purple md:w-56 md:flex-none"
 			role="search"
@@ -63,7 +63,7 @@
 						<li>
 							<a
 								href="/{r.section}"
-								class="flex justify-between gap-3 rounded-md px-2.5 py-2 text-ink hover:bg-white/8 focus-visible:bg-white/8"
+								class="flex justify-between gap-3 rounded-md px-2.5 py-2 text-ink hover:bg-over/8 focus-visible:bg-over/8"
 								onclick={(e) => {
 									query = '';
 									openSection(e, r.section, r.target);
@@ -79,7 +79,7 @@
 			{/if}
 		</div>
 		<button
-			class="grid size-9 place-items-center rounded-lg text-white hover:bg-white/10"
+			class="grid size-9 place-items-center rounded-lg text-white hover:bg-over/10"
 			title="Change the sky"
 			aria-label="Change the sky"
 			onclick={() => (planner.data.settings.sky =
@@ -89,7 +89,7 @@
 		</button>
 		<a
 			href="/settings"
-			class="hidden rounded-full hover:ring-2 hover:ring-white/30 lg:block"
+			class="hidden rounded-full hover:ring-2 hover:ring-over/30 lg:block"
 			title="Settings"
 			aria-label="Settings"
 			onclick={(e) => openSection(e, 'settings')}
@@ -109,7 +109,7 @@
 	</div>
 
 	<p
-		class="absolute right-8 bottom-8 hidden -rotate-9 text-center font-script text-[32px] leading-none font-semibold text-shadow-lg/60 after:mt-1.5 after:ml-auto after:block after:h-0.5 after:w-18 after:rounded-full after:bg-purple md:block"
+		class="absolute right-8 bottom-8 hidden -rotate-9 text-center font-script text-white text-[32px] leading-none font-semibold text-shadow-lg/60 after:mt-1.5 after:ml-auto after:block after:h-0.5 after:w-18 after:rounded-full after:bg-purple md:block"
 	>
 		Discipline<br />today,<br />freedom<br />tomorrow.
 	</p>

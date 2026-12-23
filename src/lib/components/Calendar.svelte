@@ -21,7 +21,7 @@
 	const views = ['Month', 'Week', 'Day'] as const;
 
 	const arrow =
-		'grid size-7 place-items-center rounded-lg text-muted hover:bg-white/8 hover:text-white';
+		'grid size-7 place-items-center rounded-lg text-muted hover:bg-over/8 hover:text-ink';
 
 	let view = $state<(typeof views)[number]>('Month');
 	let cursor = $state(planner.today);
@@ -46,11 +46,11 @@
 
 {#snippet chip(ev: PlannerEvent)}
 	<div
-		class="rounded-md border border-(--c)/40 bg-[color-mix(in_oklab,var(--c)_30%,#0a0c14)] px-1 py-0.5 text-[10px] leading-snug @xl:px-2 @xl:py-1.5 @xl:text-[11px]"
+		class="rounded-md border border-(--c)/40 bg-[color-mix(in_oklab,var(--c)_30%,var(--color-panel))] px-1 py-0.5 text-[10px] leading-snug @xl:px-2 @xl:py-1.5 @xl:text-[11px]"
 		style={hue(ev.hue)}
 	>
 		<p
-			class="truncate font-medium before:mr-1.5 before:hidden before:size-1.5 before:rounded-full before:bg-[color-mix(in_oklab,var(--c)_80%,white)] before:align-[1px] @xl:before:inline-block"
+			class="truncate font-medium before:mr-1.5 before:hidden before:size-1.5 before:rounded-full before:bg-[color-mix(in_oklab,var(--c)_80%,var(--color-ink))] before:align-[1px] @xl:before:inline-block"
 		>
 			{ev.title}
 		</p>
@@ -61,7 +61,7 @@
 <Card
 	title="Calendar"
 	icon="calendar"
-	iconClass="text-[#a78bfa]"
+	iconClass="text-accent"
 	id="calendar"
 	class="@container flex flex-col"
 >
@@ -82,7 +82,7 @@
 		>
 			{#each views as v (v)}
 				<button
-					class="flex-1 rounded-md px-3 py-1.5 text-[12.5px] text-soft hover:text-white aria-pressed:bg-[#4f3fd6] aria-pressed:text-white"
+					class="flex-1 rounded-md px-3 py-1.5 text-[12.5px] text-soft hover:text-ink aria-pressed:bg-[#4f3fd6] aria-pressed:text-white"
 					aria-pressed={view === v}
 					onclick={() => (view = v)}
 				>
@@ -96,7 +96,7 @@
 		<ul class="grid gap-2.5 py-2">
 			{#each planner.eventsOn(cursor) as { event: ev } (ev.id)}
 				<li
-					class="flex justify-between rounded-lg border border-(--c)/40 bg-[color-mix(in_oklab,var(--c)_30%,#0a0c14)] px-4 py-3.5"
+					class="flex justify-between rounded-lg border border-(--c)/40 bg-[color-mix(in_oklab,var(--c)_30%,var(--color-panel))] px-4 py-3.5"
 					style={hue(ev.hue)}
 				>
 					<span class="font-medium">{ev.title}</span>{time(ev)}
@@ -127,7 +127,7 @@
 					tabindex="-1"
 					onclick={(e) => openSection(e, 'calendar', { date: d })}
 					class={[
-						'min-w-0 space-y-1 border-r border-b border-hairline p-1 hover:bg-white/4 @xl:p-1.5',
+						'min-w-0 space-y-1 border-r border-b border-hairline p-1 hover:bg-over/4 @xl:p-1.5',
 						isToday && 'bg-purple/15'
 					]}
 				>

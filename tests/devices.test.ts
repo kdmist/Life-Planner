@@ -120,7 +120,7 @@ test('a new account starts empty and takes over the settings', async () => {
 	await a.signIn(user);
 	await a.run();
 	expect(a.tasks()).toEqual([]);
-	expect(a.planner.data.settings).toEqual({ name: 'Ann', weekStart: 0, sky: 'dawn' });
+	expect(a.planner.data.settings).toEqual({ name: 'Ann', weekStart: 0, sky: 'dawn', theme: 'dark', currency: 'KES' });
 	const b = await open();
 	b.do(() => (b.planner.data.settings.name = 'Someone else'));
 	await b.signIn(user);

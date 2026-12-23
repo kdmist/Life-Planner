@@ -17,7 +17,7 @@
 			<li>
 				<a
 					href="/notes"
-					class="line-clamp-2 wrap-anywhere hover:text-white hover:underline"
+					class="line-clamp-2 wrap-anywhere hover:text-ink hover:underline"
 					onclick={(e) => openSection(e, 'notes', { item: note.id })}
 				>
 					{headline(note)}

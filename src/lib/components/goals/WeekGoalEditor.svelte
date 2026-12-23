@@ -45,7 +45,7 @@
 			autocomplete="off"
 		/>
 		{#if tried && !title.trim()}
-			<p class="mt-1.5 text-xs text-[#ff8095]" role="alert">Give the goal a name.</p>
+			<p class="mt-1.5 text-xs text-danger" role="alert">Give the goal a name.</p>
 		{/if}
 	</div>
 

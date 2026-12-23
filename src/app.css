@@ -15,6 +15,15 @@
 	--color-soft: #b7bbca;
 	--color-muted: #8a90a4;
 	--color-dim: #5d6377;
+	/* For see-through hovers and tracks: white on dark, black on light */
+	--color-over: #ffffff;
+	/* Links and small actions */
+	--color-accent: #a9a4e8;
+	--color-danger: #ff8095;
+	/* Google's sign-in button, in its dark and light versions */
+	--color-gbg: #131314;
+	--color-gfg: #e3e3e3;
+	--color-gline: #8e918f;
 
 	--color-purple: #7c5cff;
 	--color-blue: #3d7bff;
@@ -30,8 +39,38 @@
 		@apply scroll-pt-17 bg-canvas scheme-dark motion-safe:scroll-smooth lg:scroll-pt-3.5;
 	}
 
+	/* Light mode: the same names, other values. Set on <html> by the layout from Settings. */
+	html[data-theme='light'] {
+		@apply scheme-light;
+		--color-canvas: #eef0f6;
+		--color-side: #ffffff;
+		--color-panel: #ffffff;
+		--color-raised: #f6f7fb;
+		--color-line: #d9dde8;
+		--color-hairline: #e6e9f1;
+		--color-ink: #141826;
+		--color-soft: #3f4559;
+		--color-muted: #6b7188;
+		--color-dim: #a6abbd;
+		--color-over: #000000;
+		--color-accent: #5b48e0;
+		--color-danger: #d6294a;
+		--color-gbg: #ffffff;
+		--color-gfg: #1f1f1f;
+		--color-gline: #747775;
+
+		/* A touch darker, so coloured text still reads on white */
+		--color-purple: #6b4df0;
+		--color-blue: #2563eb;
+		--color-green: #16a34a;
+		--color-orange: #ea580c;
+		--color-pink: #db2777;
+		--color-red: #e11d48;
+		--color-teal: #0d9488;
+	}
+
 	* {
-		scrollbar-color: #2c3347 transparent;
+		scrollbar-color: var(--color-line) transparent;
 		scrollbar-width: thin;
 	}
 

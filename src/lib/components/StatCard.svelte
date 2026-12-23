@@ -36,7 +36,7 @@
 >
 	<div class="mb-3.5 flex items-center justify-between">
 		<Tile {icon} {color} />
-		<span class="text-[color-mix(in_oklab,var(--c)_80%,white)]">
+		<span class="text-[color-mix(in_oklab,var(--c)_80%,var(--color-ink))]">
 			<Icon name={badge} size={24} stroke={1.5} />
 		</span>
 	</div>

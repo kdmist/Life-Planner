@@ -14,7 +14,7 @@
 			<li>
 				<a
 					href="/journal"
-					class="-mx-2 flex items-center gap-3 rounded-lg px-2 py-3 hover:bg-white/3 sm:gap-4"
+					class="-mx-2 flex items-center gap-3 rounded-lg px-2 py-3 hover:bg-over/3 sm:gap-4"
 					onclick={(e) => openSection(e, 'journal', { item: entry.id })}
 				>
 					<time class="w-11 shrink-0 text-xs text-soft sm:w-21" datetime={entry.date}>

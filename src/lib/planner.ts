@@ -18,6 +18,8 @@ export const nav: { label: string; icon: IconName; href: string }[] = [
 	{ label: 'Journal', icon: 'book', href: '/journal' },
 	{ label: 'Notes', icon: 'note', href: '/notes' },
 	{ label: 'Focus', icon: 'clock', href: '/focus' },
+	{ label: 'Finances', icon: 'wallet', href: '/finances' },
+	{ label: 'Study', icon: 'graduation', href: '/study' },
 	{ label: 'Settings', icon: 'settings', href: '/settings' },
 ];
 
@@ -158,6 +160,13 @@ export type Timer = {
 	run?: { id: string; length: number; endsAt?: number; left?: number };
 };
 
+export type Theme = 'dark' | 'light' | 'system';
+export const themes: Theme[] = ['dark', 'light', 'system'];
+
+/** ISO 4217 codes offered in Settings */
+export const currencies = ['KES', 'USD', 'EUR', 'GBP', 'UGX', 'TZS', 'NGN', 'ZAR', 'INR'] as const;
+export type Currency = (typeof currencies)[number];
+
 export type Settings = {
 	name: string;
 	avatar?: Hue;
@@ -165,7 +174,125 @@ export type Settings = {
 	photo?: string;
 	weekStart: WeekStart;
 	sky: Scene;
+	theme: Theme;
+	currency: Currency;
 };
+
+// Money. Amounts are whole cents, so sums never drift: KES 1,250 is 125000.
+
+export type Money = number;
+
+/** How money moved: M-Pesa, a bank account, or cash in hand */
+export type Via = 'mpesa' | 'bank' | 'cash';
+export const vias: Record<Via, string> = { mpesa: 'M-Pesa', bank: 'Bank', cash: 'Cash' };
+
+export type Flow = 'expense' | 'income';
+
+/** One thing spent or received. Expenses belong to a budget category. */
+export type Transaction = {
+	id: string;
+	title: string;
+	amount: Money;
+	/** Day it happened, YYYY-MM-DD */
+	date: string;
+	flow: Flow;
+	/** Id of a Budget; expenses only, left out = uncategorised */
+	category?: string;
+	via: Via;
+	note?: string;
+};
+
+export type TransactionDraft = Omit<Transaction, 'id'>;
+
+/** A spending category with an optional monthly limit. */
+export type Budget = {
+	id: string;
+	name: string;
+	/** Monthly limit; left out = track only */
+	limit?: Money;
+	hue: Hue;
+};
+
+export type BudgetDraft = Omit<Budget, 'id'>;
+
+export type Debt = {
+	id: string;
+	person: string;
+	direction: 'owe' | 'owed';
+	total: Money;
+	paid: Money;
+	due?: string;
+	settled?: boolean;
+	note?: string;
+};
+
+export type DebtDraft = Omit<Debt, 'id'>;
+
+export type KeptIn = 'mpesa' | 'bank' | 'sacco' | 'cash';
+export const keptIns: Record<KeptIn, string> = { mpesa: 'M-Pesa', bank: 'Bank', sacco: 'SACCO', cash: 'Cash' };
+
+export type Saving = {
+	id: string;
+	title: string;
+	target: Money;
+	saved: Money;
+	keptIn: KeptIn;
+	due?: string;
+};
+
+export type SavingDraft = Omit<Saving, 'id'>;
+
+export type InvestmentType = 'mmf' | 'sacco' | 'shares' | 'bonds' | 'other';
+export const investmentTypes: Record<InvestmentType, string> = {
+	mmf: 'Money market fund',
+	sacco: 'SACCO',
+	shares: 'Shares',
+	bonds: 'Bonds',
+	other: 'Other',
+};
+
+export type Investment = {
+	id: string;
+	title: string;
+	type: InvestmentType;
+	invested: Money;
+	/** What it is worth now */
+	value: Money;
+	started?: string;
+};
+
+export type InvestmentDraft = Omit<Investment, 'id'>;
+
+// Study
+
+export type StudyStatus = 'planned' | 'studying' | 'done';
+export const studyStatuses: Record<StudyStatus, { label: string; hue: Hue }> = {
+	planned: { label: 'Not started', hue: 'blue' },
+	studying: { label: 'Studying', hue: 'orange' },
+	done: { label: 'Done', hue: 'green' },
+};
+
+export type Topic = { id: string; text: string; done: boolean };
+
+/** An area to learn. Its progress is the share of topics done, or `pct` while it has no topics. */
+export type Study = {
+	id: string;
+	area: string;
+	status: StudyStatus;
+	/** 0 to 100, typed in; only used when there are no topics */
+	pct: number;
+	hue: Hue;
+	lastStudied?: string;
+	/** Where the materials are: a Drive folder, a PDF, a course */
+	link?: string;
+	topics: Topic[];
+	notes?: string;
+};
+
+export type StudyDraft = Omit<Study, 'id' | 'lastStudied'>;
+
+export const studyProgress = ({ topics, pct }: Pick<Study, 'topics' | 'pct'>) =>
+	topics.length ? Math.round((topics.filter((t) => t.done).length / topics.length) * 100) : pct;
 
 /** What a person fills the planner with; the timer and settings are kept apart from it. */
 export type Content = {
@@ -178,6 +305,12 @@ export type Content = {
 	journal: Entry[];
 	notes: Note[];
 	sessions: Session[];
+	transactions: Transaction[];
+	budgets: Budget[];
+	debts: Debt[];
+	savings: Saving[];
+	investments: Investment[];
+	studies: Study[];
 };
 
 export type PlannerData = Content & { timer: Timer; settings: Settings };
@@ -432,6 +565,146 @@ function sampleSessions(today: string): Session[] {
 	);
 }
 
+/** The spending categories a planner starts with, limits included. */
+export const sampleBudgets = (): Budget[] =>
+	(
+		[
+			['Rent and bills', 1_500_000, 'orange'],
+			['Food', 900_000, 'green'],
+			['Transport', 300_000, 'blue'],
+			['Airtime and data', 200_000, 'teal'],
+			['Other', 750_000, 'purple'],
+		] as [string, Money, Hue][]
+	).map(([name, limit, hue], i) => ({ id: `sample-budget-${i}`, name, limit, hue }));
+
+function sampleTransactions(today: string): Transaction[] {
+	// days ago, title, amount in KES, category index (null = income), via
+	const list: [number, string, number, number | null, Via][] = [
+		[0, 'Lunch', 350, 1, 'mpesa'],
+		[0, 'Matatu to town', 100, 2, 'cash'],
+		[1, 'Groceries', 1850, 1, 'mpesa'],
+		[1, 'Data bundle', 500, 3, 'mpesa'],
+		[2, 'Matatu', 200, 2, 'cash'],
+		[3, 'Dinner with Amina', 1200, 4, 'mpesa'],
+		[4, 'Electricity tokens', 1200, 0, 'mpesa'],
+		[5, 'Groceries', 2100, 1, 'mpesa'],
+		[6, 'Airtime', 200, 3, 'mpesa'],
+		[7, 'Haircut', 500, 4, 'cash'],
+		[9, 'Fuel for the week', 1500, 2, 'mpesa'],
+		[10, 'Gift for Mum', 2000, 4, 'mpesa'],
+		[12, 'Groceries', 1700, 1, 'mpesa'],
+		[13, 'Water bill', 800, 0, 'bank'],
+		[15, 'Freelance: landing page', 12000, null, 'bank'],
+		[16, 'Data bundle', 1000, 3, 'mpesa'],
+		[18, 'Lunch', 400, 1, 'cash'],
+		[20, 'Rent', 12000, 0, 'bank'],
+		[21, 'Salary', 30000, null, 'bank'],
+		[22, 'Groceries', 1950, 1, 'mpesa'],
+		[24, 'Matatu', 150, 2, 'cash'],
+		[26, 'Internet', 2500, 0, 'mpesa'],
+		[28, 'Pharmacy', 650, 4, 'mpesa'],
+		[31, 'Groceries', 1800, 1, 'mpesa'],
+		[35, 'Airtime', 300, 3, 'mpesa'],
+		[38, 'Shoes', 3500, 4, 'mpesa'],
+		[45, 'Electricity tokens', 1000, 0, 'mpesa'],
+		[51, 'Rent', 12000, 0, 'bank'],
+		[52, 'Salary', 30000, null, 'bank'],
+	];
+	return list.map(([ago, title, amount, category, via], i) => ({
+		id: `sample-tx-${i}`,
+		title,
+		amount: amount * 100,
+		date: addDays(today, -ago),
+		flow: category === null ? 'income' : 'expense',
+		category: category === null ? undefined : `sample-budget-${category}`,
+		via,
+	}));
+}
+
+function sampleDebts(today: string): Debt[] {
+	// person, direction, total, paid, due in days, settled
+	const list: [string, Debt['direction'], number, number, number, boolean?][] = [
+		['SACCO loan', 'owe', 6000, 2000, 12],
+		['Brian', 'owe', 2000, 0, 4],
+		['Aisha', 'owed', 1500, 0, 6],
+		['Dennis', 'owe', 1000, 1000, -5, true],
+	];
+	return list.map(([person, direction, total, paid, due, settled], i) => ({
+		id: `sample-debt-${i}`,
+		person,
+		direction,
+		total: total * 100,
+		paid: paid * 100,
+		due: addDays(today, due),
+		settled,
+	}));
+}
+
+function sampleSavings(today: string): Saving[] {
+	const list: [string, number, number, KeptIn, number][] = [
+		['Moving out', 55000, 5000, 'bank', 45],
+		['Emergency fund', 90000, 18500, 'sacco', 300],
+	];
+	return list.map(([title, target, saved, keptIn, due], i) => ({
+		id: `sample-saving-${i}`,
+		title,
+		target: target * 100,
+		saved: saved * 100,
+		keptIn,
+		due: addDays(today, due),
+	}));
+}
+
+function sampleInvestments(today: string): Investment[] {
+	const list: [string, InvestmentType, number, number, number][] = [
+		['Money market fund', 'mmf', 20000, 21150, 120],
+		['SACCO shares', 'sacco', 15000, 15000, 200],
+	];
+	return list.map(([title, type, invested, value, ago], i) => ({
+		id: `sample-investment-${i}`,
+		title,
+		type,
+		invested: invested * 100,
+		value: value * 100,
+		started: addDays(today, -ago),
+	}));
+}
+
+const typescriptTopics = [
+	'What TypeScript is and how to run it', 'Types by inference and annotations',
+	'Primitives, arrays and the special types', 'Typing functions', 'Object types',
+	'Union types and narrowing', 'Type aliases vs interfaces', 'Literal types and as const',
+	'null, undefined and strict null checks', 'Type assertions and enums', 'Generics', 'Type operators',
+	'Conditional, mapped and template literal types', 'Utility types', 'Classes',
+	'Modules and declaration files', 'tsconfig, pitfalls and cheat sheet',
+];
+
+function sampleStudies(today: string): Study[] {
+	// area, status, manual %, colour, last studied days ago (null = never), topics done
+	const list: [string, StudyStatus, number, Hue, number | null, number?][] = [
+		['TypeScript', 'studying', 0, 'blue', 1, 6],
+		['Svelte', 'done', 100, 'orange', 20],
+		['JavaScript', 'studying', 45, 'orange', 3],
+		['HTTP and APIs', 'planned', 0, 'teal', null],
+		['React for Svelte developers', 'planned', 0, 'blue', null],
+		['Programming fundamentals', 'planned', 0, 'purple', null],
+		['System design', 'planned', 0, 'pink', null],
+		['Go', 'planned', 0, 'teal', null],
+	];
+	return list.map(([area, status, pct, hue, ago, done], n) => ({
+		id: `sample-study-${n}`,
+		area,
+		status,
+		pct,
+		hue,
+		lastStudied: ago === null ? undefined : addDays(today, -ago),
+		topics:
+			done === undefined
+				? []
+				: typescriptTopics.map((text, i) => ({ id: `sample-topic-${n}-${i}`, text, done: i < done })),
+	}));
+}
+
 export const emptyContent = (): Content => ({
 	events: [],
 	tasks: [],
@@ -442,6 +715,12 @@ export const emptyContent = (): Content => ({
 	journal: [],
 	notes: [],
 	sessions: [],
+	transactions: [],
+	budgets: [],
+	debts: [],
+	savings: [],
+	investments: [],
+	studies: [],
 });
 
 export const sampleContent = (today: string): Content => ({
@@ -454,8 +733,20 @@ export const sampleContent = (today: string): Content => ({
 	journal: sampleJournal(today),
 	notes: sampleNotes(today),
 	sessions: sampleSessions(today),
+	transactions: sampleTransactions(today),
+	budgets: sampleBudgets(),
+	debts: sampleDebts(today),
+	savings: sampleSavings(today),
+	investments: sampleInvestments(today),
+	studies: sampleStudies(today),
 });
 
 export const newTimer = (): Timer => ({ mode: 'focus', minutes: { focus: 25, break: 5 } });
 
-export const defaultSettings: Settings = { name: '', weekStart: 0, sky: 'dusk' };
+export const defaultSettings: Settings = {
+	name: '',
+	weekStart: 0,
+	sky: 'dusk',
+	theme: 'dark',
+	currency: 'KES',
+};

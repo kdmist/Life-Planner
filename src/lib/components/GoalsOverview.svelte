@@ -14,7 +14,7 @@
 <Card
 	title="Goals Overview"
 	icon="target"
-	iconClass="text-[#a78bfa]"
+	iconClass="text-accent"
 	id="goals"
 	class="flex flex-col"
 >

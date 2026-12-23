@@ -68,7 +68,7 @@
 			data-day={day}
 			class={[
 				'group relative min-w-0 border-r border-b border-hairline p-1 nth-[7n]:border-r-0 @4xl:p-1.5',
-				day === selected && 'bg-white/5',
+				day === selected && 'bg-over/5',
 				drag?.over === day && 'bg-purple/20'
 			]}
 		>
@@ -96,7 +96,7 @@
 					{toDate(day).getDate()}
 				</time>
 				<button
-					class="pointer-events-auto hidden size-6 place-items-center rounded-md text-soft opacity-0 group-hover:opacity-100 hover:bg-white/10 hover:text-white focus-visible:opacity-100 @4xl:grid"
+					class="pointer-events-auto hidden size-6 place-items-center rounded-md text-soft opacity-0 group-hover:opacity-100 hover:bg-over/10 hover:text-ink focus-visible:opacity-100 @4xl:grid"
 					aria-label="Add event on {formatDay(day, { day: 'numeric', month: 'long' })}"
 					onclick={() => oncreate(day)}
 				>
@@ -118,7 +118,7 @@
 							'pointer-events-auto flex h-5.5 w-full items-center gap-1.5 rounded-[5px] px-1.5 text-left text-[11.5px] hover:brightness-125',
 							event.start === null
 								? 'bg-(--c)/70 text-white'
-								: 'bg-[color-mix(in_oklab,var(--c)_26%,#0a0c14)]',
+								: 'bg-[color-mix(in_oklab,var(--c)_26%,var(--color-panel))]',
 							drag?.occurrence.event.id === event.id &&
 								drag.occurrence.day === day &&
 								'opacity-40'
@@ -129,7 +129,7 @@
 						onclick={() => onopen(occurrence)}
 					>
 						{#if event.start !== null}
-							<span class="size-1.5 shrink-0 rounded-full bg-[color-mix(in_oklab,var(--c)_80%,white)]"
+							<span class="size-1.5 shrink-0 rounded-full bg-[color-mix(in_oklab,var(--c)_80%,var(--color-ink))]"
 							></span>
 						{/if}
 						<span class="min-w-0 flex-1 truncate font-medium">{event.title}</span>
@@ -142,7 +142,7 @@
 				{/each}
 				{#each tasks.slice(0, Math.max(0, room - events.length)) as task (task.id)}
 					<button
-						class="pointer-events-auto flex h-5.5 w-full items-center gap-1.5 rounded-[5px] border border-line px-1.5 text-left text-[11.5px] text-soft hover:text-white"
+						class="pointer-events-auto flex h-5.5 w-full items-center gap-1.5 rounded-[5px] border border-line px-1.5 text-left text-[11.5px] text-soft hover:text-ink"
 						title="Task due: {task.text}"
 						onclick={() => onselect(day)}
 					>
@@ -152,7 +152,7 @@
 				{/each}
 				{#if total > room}
 					<button
-						class="pointer-events-auto block rounded px-1.5 text-[11px] text-muted hover:text-white"
+						class="pointer-events-auto block rounded px-1.5 text-[11px] text-muted hover:text-ink"
 						onclick={() => onselect(day)}
 					>
 						+{total - room} more
@@ -164,7 +164,7 @@
 
 	{#if drag}
 		<div
-			class="pointer-events-none absolute z-20 max-w-45 truncate rounded-md bg-[color-mix(in_oklab,var(--c)_65%,#0a0c14)] px-2.5 py-1.5 text-xs font-medium shadow-xl shadow-black/60"
+			class="pointer-events-none absolute z-20 max-w-45 truncate rounded-md bg-[color-mix(in_oklab,var(--c)_65%,var(--color-panel))] px-2.5 py-1.5 text-xs font-medium shadow-xl shadow-black/60"
 			style="{hue(drag.occurrence.event.hue)}; left: {drag.x + 10}px; top: {drag.y + 8}px"
 		>
 			{drag.occurrence.event.title}

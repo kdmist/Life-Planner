@@ -200,7 +200,7 @@ test('every kind of item survives the trip', async () => {
 	data.tags = [...data.tags, { name: 'Garden & café', hue: 'teal' }];
 	const items = diff(new Map(), toItems(data));
 	const kinds = new Set(items.map((i) => i.kind));
-	expect(kinds.size).toBe(11);
+	expect(kinds.size).toBe(17);
 	const received = new Map<string, unknown>();
 	for (let i = 0; i < items.length; i += limits.changes) {
 		const batch = items.slice(i, i + limits.changes).map((item) => ({ ...item, editedAt: now }));

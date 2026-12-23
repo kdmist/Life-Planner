@@ -187,7 +187,7 @@
 		>
 			{#each tabs as t, i (t)}
 				<button
-					class="flex-1 rounded-md px-3.5 py-1.5 text-[13px] whitespace-nowrap text-soft hover:text-white aria-pressed:bg-[#4f3fd6] aria-pressed:text-white"
+					class="flex-1 rounded-md px-3.5 py-1.5 text-[13px] whitespace-nowrap text-soft hover:text-ink aria-pressed:bg-[#4f3fd6] aria-pressed:text-white"
 					aria-pressed={!words && tab === t}
 					title="{t} ({i + 1})"
 					onclick={() => setTab(t)}
@@ -239,7 +239,7 @@
 
 	{#if tab !== 'Done' && !words}
 		<form
-			class="flex items-center gap-3 border-b border-hairline px-4.5 text-muted focus-within:bg-white/3"
+			class="flex items-center gap-3 border-b border-hairline px-4.5 text-muted focus-within:bg-over/3"
 			onsubmit={quickAdd}
 		>
 			<Icon name="plus" size={18} />
@@ -256,7 +256,7 @@
 
 	{#each groups as group (group.title)}
 		<div class="flex h-11 items-end justify-between px-4.5 pb-1.5">
-			<h3 class={['text-xs font-semibold', group.late ? 'text-[#ff8095]' : 'text-soft']}>
+			<h3 class={['text-xs font-semibold', group.late ? 'text-danger' : 'text-soft']}>
 				{group.title}
 				<span class="ml-1 font-normal text-muted">{group.tasks.length}</span>
 			</h3>

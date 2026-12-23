@@ -21,7 +21,7 @@
 	{#snippet actions()}
 		{#if planner.focus.some((t) => t.doneOn)}
 			<button
-				class="rounded-md px-1.5 py-1 text-xs text-muted hover:bg-white/5 hover:text-white"
+				class="rounded-md px-1.5 py-1 text-xs text-muted hover:bg-over/5 hover:text-ink"
 				onclick={() => {
 					for (const task of planner.focus) if (task.doneOn) task.cleared = true;
 				}}
@@ -39,7 +39,7 @@
 						{task.text}
 					</Checkbox>
 				</div>
-				{#if planner.isLate(task)}<span class="text-[11px] text-[#ff8095]">Late</span>{/if}
+				{#if planner.isLate(task)}<span class="text-[11px] text-danger">Late</span>{/if}
 				<TagChip name={task.tag} />
 			</li>
 		{:else}

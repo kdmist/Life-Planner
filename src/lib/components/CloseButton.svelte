@@ -13,7 +13,7 @@
 <button
 	type="button"
 	class={[
-		'grid size-11 shrink-0 place-items-center rounded-full bg-white/8 text-ink hover:bg-white/15 hover:text-white md:size-9',
+		'grid size-11 shrink-0 place-items-center rounded-full bg-over/8 text-ink hover:bg-over/15 hover:text-ink md:size-9',
 		extra
 	]}
 	aria-label={label}

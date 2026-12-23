@@ -97,8 +97,8 @@
 						{const entry = $derived(byDay.get(d))}
 						<button
 							class={[
-								'grid size-9 place-items-center rounded-full text-[12.5px] hover:bg-white/8 disabled:pointer-events-none disabled:text-dim',
-								entry && 'bg-(--c)/35 font-medium text-white',
+								'grid size-9 place-items-center rounded-full text-[12.5px] hover:bg-over/8 disabled:pointer-events-none disabled:text-dim',
+								entry && 'bg-(--c)/35 font-medium text-ink',
 								d === planner.today && 'ring-1 ring-purple'
 							]}
 							style={hue(entry?.mood ? moods[entry.mood].hue : 'purple')}
@@ -116,7 +116,7 @@
 				<ul class="mt-5 grid grid-cols-4 border-t border-hairline pt-4 text-center text-xs">
 					{#each moodCounts as mood (mood.label)}
 						<li style={hue(mood.hue)}>
-							<span class="inline-block text-[color-mix(in_oklab,var(--c)_80%,white)]">
+							<span class="inline-block text-[color-mix(in_oklab,var(--c)_80%,var(--color-ink))]">
 								<Icon name={mood.icon} size={22} />
 							</span>
 							<span class="mt-0.5 block text-sm font-semibold">{mood.count}</span>
@@ -137,7 +137,7 @@
 				<li>
 					<button
 						class={[
-							'flex w-full items-start gap-4 px-4.5 py-3.5 text-left -outline-offset-2 hover:bg-white/3',
+							'flex w-full items-start gap-4 px-4.5 py-3.5 text-left -outline-offset-2 hover:bg-over/3',
 							entry.id === openId && 'bg-purple/15'
 						]}
 						onclick={() => show(entry.id)}
@@ -161,7 +161,7 @@
 						{#if entry.mood}
 							{const mood = $derived(moods[entry.mood])}
 							<span
-								class="shrink-0 text-[color-mix(in_oklab,var(--c)_80%,white)]"
+								class="shrink-0 text-[color-mix(in_oklab,var(--c)_80%,var(--color-ink))]"
 								style={hue(mood.hue)}
 								title={mood.label}
 							>

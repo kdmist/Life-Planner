@@ -18,7 +18,7 @@
 
 <a
 	href="/{section}"
-	class="flex items-center gap-1.5 rounded-md px-1.5 py-1 text-xs text-[#a9a4e8] hover:bg-white/5 hover:text-white"
+	class="flex items-center gap-1.5 rounded-md px-1.5 py-1 text-xs text-accent hover:bg-over/5 hover:text-ink"
 	title={hideLabel ? label : undefined}
 	onclick={(e) => openSection(e, section, { date })}
 >

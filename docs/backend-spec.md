@@ -100,7 +100,15 @@ Deleting an item sets `data` to null, so its content is really gone. The empty r
 | `entry` | entry id | `Entry` without `id` |
 | `note` | note id | `Note` without `id` |
 | `session` | session id | `Session` without `id` |
-| `settings` | `settings` | `Settings`, photo included |
+| `transaction` | transaction id | `Transaction` without `id`: an expense or income, in whole cents, with its budget category and how it was paid |
+| `budget` | budget id | `Budget` without `id`: a spending category with an optional monthly limit |
+| `debt` | debt id | `Debt` without `id`: who, which way, total, paid so far, due, settled |
+| `saving` | saving id | `Saving` without `id`: target, saved so far, where it is kept |
+| `investment` | investment id | `Investment` without `id`: type, invested, worth now |
+| `study` | study id | `Study` without `id`: an area to learn, its status, topics, materials link |
+| `settings` | `settings` | `Settings`, photo, theme and currency included |
+
+Added 23 December 2026 (Finances and Study sections, shaped after the Notion workspace they replace): the six kinds above, `settings.theme` (dark, light or same as device) and `settings.currency`. Amounts are whole cents so sums never drift. A planner saved before gets the six empty lists and the starting budget categories when it loads.
 
 - **Habit days are separate items**, so ticking Monday on a phone and Tuesday on a laptop keeps both.
 - **Milestones are part of their goal.** If two devices change the same goal while offline, the newest version of the whole goal wins.

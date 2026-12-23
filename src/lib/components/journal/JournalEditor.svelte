@@ -33,7 +33,7 @@
 					{const mood = $derived(moods[key])}
 					<button
 						type="button"
-						class="grid size-9.5 place-items-center rounded-lg text-muted hover:bg-white/8 hover:text-white aria-pressed:bg-(--c)/30 aria-pressed:text-white"
+						class="grid size-9.5 place-items-center rounded-lg text-muted hover:bg-over/8 hover:text-ink aria-pressed:bg-(--c)/30 aria-pressed:text-ink"
 						style={hue(mood.hue)}
 						aria-pressed={entry.mood === key}
 						aria-label={mood.label}

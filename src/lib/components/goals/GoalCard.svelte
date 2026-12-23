@@ -25,7 +25,7 @@
 			<span class="block text-sm font-medium">{pct}%</span>
 			{#if goal.due}
 				<span
-					class={['mt-0.5 block text-[11px] whitespace-nowrap', late ? 'text-[#ff8095]' : 'text-muted']}
+					class={['mt-0.5 block text-[11px] whitespace-nowrap', late ? 'text-danger' : 'text-muted']}
 				>
 					{formatDay(goal.due, { day: 'numeric', month: 'short', year: 'numeric' })}
 				</span>

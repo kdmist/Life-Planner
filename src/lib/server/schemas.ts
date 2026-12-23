@@ -2,18 +2,34 @@ import * as v from 'valibot';
 import type { PlannerEvent } from '#lib/events.ts';
 import { icons, type IconName } from '#lib/icons.ts';
 import {
+	currencies,
 	hues,
+	investmentTypes,
+	keptIns,
 	moods,
 	scenes,
+	studyStatuses,
+	themes,
+	vias,
+	type Budget,
+	type Debt,
 	type Entry,
 	type Goal,
 	type Habit,
+	type Investment,
+	type InvestmentType,
+	type KeptIn,
 	type Mood,
 	type Note,
+	type Saving,
 	type Session,
 	type Settings,
+	type Study,
+	type StudyStatus,
 	type Tag,
 	type Task,
+	type Transaction,
+	type Via,
 	type WeekGoal
 } from '#lib/planner.ts';
 import type { Kind } from '#lib/sync-types.ts';
@@ -30,6 +46,9 @@ const hue = v.picklist(hues);
 const icon = v.picklist(Object.keys(icons) as IconName[]);
 const between = (min: number, max: number) => v.pipe(v.number(), v.minValue(min), v.maxValue(max));
 const minutesOfDay = between(0, 24 * 60);
+/** Whole cents, never negative, below a hundred billion */
+const money = v.pipe(v.number(), v.safeInteger(), v.minValue(0), v.maxValue(1e13));
+const link = v.pipe(text, v.maxLength(2000), v.regex(/^(https?:\/\/|$)/));
 
 /** What each kind of item may hold. Anything else in it is dropped. */
 export const schemas = {
@@ -95,13 +114,62 @@ export const schemas = {
 		minutes: between(0, 24 * 60),
 		task: v.optional(text)
 	}) satisfies Holds<Omit<Session, 'id'>>,
+	transaction: v.object({
+		title: text,
+		amount: money,
+		date: day,
+		flow: v.picklist(['expense', 'income']),
+		category: v.optional(id),
+		via: v.picklist(Object.keys(vias) as Via[]),
+		note: v.optional(text)
+	}) satisfies Holds<Omit<Transaction, 'id'>>,
+	budget: v.object({
+		name: text,
+		limit: v.optional(money),
+		hue
+	}) satisfies Holds<Omit<Budget, 'id'>>,
+	debt: v.object({
+		person: text,
+		direction: v.picklist(['owe', 'owed']),
+		total: money,
+		paid: money,
+		due: v.optional(day),
+		settled: flag,
+		note: v.optional(text)
+	}) satisfies Holds<Omit<Debt, 'id'>>,
+	saving: v.object({
+		title: text,
+		target: money,
+		saved: money,
+		keptIn: v.picklist(Object.keys(keptIns) as KeptIn[]),
+		due: v.optional(day)
+	}) satisfies Holds<Omit<Saving, 'id'>>,
+	investment: v.object({
+		title: text,
+		type: v.picklist(Object.keys(investmentTypes) as InvestmentType[]),
+		invested: money,
+		value: money,
+		started: v.optional(day)
+	}) satisfies Holds<Omit<Investment, 'id'>>,
+	study: v.object({
+		area: text,
+		status: v.picklist(Object.keys(studyStatuses) as StudyStatus[]),
+		pct: between(0, 100),
+		hue,
+		lastStudied: v.optional(day),
+		link: v.optional(link),
+		topics: v.array(v.object({ id, text, done: v.boolean() })),
+		notes: v.optional(text)
+	}) satisfies Holds<Omit<Study, 'id'>>,
 	settings: v.object({
 		name: text,
 		avatar: v.optional(hue),
 		// Only a picture made by the app itself, never an address on another site
 		photo: v.optional(v.pipe(v.string(), v.regex(/^data:image\/(webp|png|jpeg);base64,[\w+/=]+$/))),
 		weekStart: v.picklist([0, 1]),
-		sky: v.picklist(scenes)
+		sky: v.picklist(scenes),
+		theme: v.picklist(themes),
+		currency: v.picklist(currencies)
 	}) satisfies Holds<Settings>
 } satisfies Record<Kind, v.GenericSchema<object>>;
 

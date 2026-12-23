@@ -78,7 +78,7 @@
 </script>
 
 {#snippet error(message: string)}
-	{#if tried && message}<p class="mt-1.5 text-xs text-[#ff8095]" role="alert">{message}</p>{/if}
+	{#if tried && message}<p class="mt-1.5 text-xs text-danger" role="alert">{message}</p>{/if}
 {/snippet}
 
 <EditorForm

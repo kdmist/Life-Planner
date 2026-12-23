@@ -47,6 +47,14 @@ export const icons = {
 	good: '<circle cx="12" cy="12" r="9"/><path d="M8.5 9.5h.01M15.5 9.5h.01M8 14c1 1.4 2.4 2 4 2s3-.6 4-2"/>',
 	okay: '<circle cx="12" cy="12" r="9"/><path d="M8.5 9.5h.01M15.5 9.5h.01M8.5 15h7"/>',
 	hard: '<circle cx="12" cy="12" r="9"/><path d="M8.5 9.5h.01M15.5 9.5h.01M8 16.5c1-1.4 2.4-2 4-2s3 .6 4 2"/>',
+	graduation: '<path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v6"/>',
+	trendingUp: '<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+	handshake: '<path d="m3 11 4-4h4l3 3"/><path d="M21 11l-4-4h-3"/><path d="M11 7 7.5 10.5a1.4 1.4 0 0 0 2 2L12 10l5 4.5a1.4 1.4 0 0 1-2 2l-1-1a1.4 1.4 0 0 1-2 2l-1-1a1.4 1.4 0 0 1-2 2L7 16.5 3 13"/>',
+	piggy: '<path d="M5 12a7 6 0 0 1 14-1.5h2v4h-1.5a7 6 0 0 1-2 2.5V20h-3v-1.5h-5V20H6.5v-3A6 6 0 0 1 5 12z"/><path d="M9 11h.01"/><path d="M12 6V3"/>',
+	receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+	link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7L11.5 6.8"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5"/>',
+	banknote: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',
+	arrowDown: '<path d="M12 5v14M6 13l6 6 6-6"/>',
 	repeat: '<path d="M4 11V9a3 3 0 0 1 3-3h12M16 3l3 3-3 3M20 13v2a3 3 0 0 1-3 3H5M8 21l-3-3 3-3"/>',
 } as const;
 

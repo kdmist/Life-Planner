@@ -91,7 +91,7 @@
 			autocomplete="off"
 		/>
 		{#if tried && !text.trim()}
-			<p class="mt-1.5 text-xs text-[#ff8095]" role="alert">Give the task a name.</p>
+			<p class="mt-1.5 text-xs text-danger" role="alert">Give the task a name.</p>
 		{/if}
 	</div>
 
