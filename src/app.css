@@ -1,0 +1,54 @@
+@import 'tailwindcss';
+
+/* static: the hue variables are also read by name from inline styles */
+@theme static {
+	--font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+	--font-script: 'Caveat', cursive;
+
+	--color-canvas: #04060b;
+	--color-side: #070a11;
+	--color-panel: #090c14;
+	--color-raised: #0d111b;
+	--color-line: #1c2130;
+	--color-hairline: #171b28;
+	--color-ink: #e9ebf2;
+	--color-soft: #b7bbca;
+	--color-muted: #8a90a4;
+	--color-dim: #5d6377;
+
+	--color-purple: #7c5cff;
+	--color-blue: #3d7bff;
+	--color-green: #22c55e;
+	--color-orange: #f97316;
+	--color-pink: #db2777;
+	--color-red: #e11d48;
+	--color-teal: #14b8a6;
+}
+
+@layer base {
+	html {
+		@apply scroll-pt-3.5 bg-canvas scheme-dark motion-safe:scroll-smooth;
+	}
+
+	* {
+		scrollbar-color: #2c3347 transparent;
+		scrollbar-width: thin;
+	}
+
+	/* The page behind an open window stays put. */
+	html:has(dialog[open]) {
+		@apply overflow-hidden [scrollbar-gutter:stable];
+	}
+
+	body {
+		@apply font-sans text-sm text-ink antialiased;
+	}
+
+	button {
+		@apply cursor-pointer;
+	}
+
+	:focus-visible {
+		@apply outline-2 outline-offset-2 outline-purple;
+	}
+}
