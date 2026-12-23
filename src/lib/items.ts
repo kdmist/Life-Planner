@@ -26,6 +26,8 @@ const lists = {
 	habit: 'habits',
 	goal: 'goals',
 	weekGoal: 'weekGoals',
+	plan: 'plans',
+	review: 'reviews',
 	entry: 'journal',
 	note: 'notes',
 	session: 'sessions',

@@ -5,7 +5,7 @@
 	import IconPicker from '../IconPicker.svelte';
 	import type { IconName } from '#lib/icons.ts';
 	import type { Goal, GoalDraft } from '#lib/planner.ts';
-	import { newId } from '#lib/store.svelte.ts';
+	import { newId, planner } from '#lib/store.svelte.ts';
 	import { field, fieldLabel, iconButton } from '#lib/ui.ts';
 
 	let {
@@ -34,7 +34,8 @@
 	let due = $state(start?.due ?? '');
 	let icon = $state<IconName>(start?.icon ?? 'target');
 	let color = $state(start?.hue ?? 'purple');
-	let milestones = $state(start?.milestones.map((m) => ({ ...m })) ?? []);
+	let milestones = $state(start?.milestones.map((m) => ({ phase: '', ...m })) ?? []);
+	let plan = $state(start?.plan ?? '');
 	let tried = $state(false);
 
 	function submit() {
@@ -47,8 +48,9 @@
 			icon,
 			hue: color,
 			milestones: milestones
-				.map((m) => ({ ...m, text: m.text.trim() }))
-				.filter((m) => m.text)
+				.map(({ phase, ...m }) => ({ ...m, text: m.text.trim(), ...(phase?.trim() && { phase: phase.trim() }) }))
+				.filter((m) => m.text),
+			plan: plan || undefined
 		});
 	}
 </script>
@@ -93,8 +95,18 @@
 		<input id="goal-due" type="date" class={field} bind:value={due} />
 	</div>
 
+	{#if planner.data.plans.length}
+		<div>
+			<label class={fieldLabel} for="goal-plan">Plan</label>
+			<select id="goal-plan" class={field} bind:value={plan}>
+				<option value="">No plan</option>
+				{#each planner.data.plans as p (p.id)}<option value={p.id}>{p.title}</option>{/each}
+			</select>
+		</div>
+	{/if}
+
 	<fieldset>
-		<legend class={fieldLabel}>Milestones</legend>
+		<legend class={fieldLabel}>Milestones <span class="text-muted">(and the phase each belongs to, such as a month)</span></legend>
 		<ul class="space-y-1.5">
 			{#each milestones as milestone, i (milestone.id)}
 				<li class="flex items-center gap-1">
@@ -104,6 +116,15 @@
 						aria-label="Milestone {i + 1}"
 						maxlength="60"
 						autocomplete="off"
+					/>
+					<input
+						class="{field} w-24 shrink-0"
+						bind:value={milestone.phase}
+						aria-label="Phase of milestone {i + 1}"
+						placeholder="Phase"
+						maxlength="20"
+						autocomplete="off"
+						list="goal-phases"
 					/>
 					<button
 						type="button"
@@ -119,10 +140,15 @@
 		<button
 			type="button"
 			class="flex h-9 items-center gap-2.5 rounded-md pr-2.5 pl-0.5 text-[13px] text-accent hover:text-ink"
-			onclick={() => milestones.push({ id: newId(), text: '', done: false })}
+			onclick={() => milestones.push({ id: newId(), text: '', done: false, phase: milestones.at(-1)?.phase ?? '' })}
 		>
 			<Icon name="plus" size={14} />Add milestone
 		</button>
+		<datalist id="goal-phases">
+			{#each new Set(milestones.map((m) => m.phase?.trim()).filter(Boolean)) as phase (phase)}
+				<option value={phase}></option>
+			{/each}
+		</datalist>
 	</fieldset>
 
 	<IconPicker options={icons} bind:value={icon} />

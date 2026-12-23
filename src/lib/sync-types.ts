@@ -6,6 +6,8 @@ export const kinds = [
 	'habitDay',
 	'goal',
 	'weekGoal',
+	'plan',
+	'review',
 	'entry',
 	'note',
 	'session',

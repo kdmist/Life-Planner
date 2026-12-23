@@ -21,6 +21,8 @@ import {
 	type KeptIn,
 	type Mood,
 	type Note,
+	type Plan,
+	type Review,
 	type Saving,
 	type Session,
 	type Settings,
@@ -86,8 +88,23 @@ export const schemas = {
 		icon,
 		hue,
 		due: v.optional(day),
-		milestones: v.array(v.object({ id, text, done: v.boolean() }))
+		milestones: v.array(v.object({ id, text, done: v.boolean(), phase: v.optional(text) })),
+		plan: v.optional(id)
 	}) satisfies Holds<Omit<Goal, 'id'>>,
+	plan: v.object({
+		title: text,
+		statement: text,
+		start: day,
+		end: day,
+		outcomes: v.array(v.object({ id, text, done: v.boolean() })),
+		parked: v.array(v.object({ id, text }))
+	}) satisfies Holds<Omit<Plan, 'id'>>,
+	review: v.object({
+		week: day,
+		answers: v.pipe(v.array(text), v.maxLength(10)),
+		hours: v.optional(between(0, 1000)),
+		contacted: v.optional(v.pipe(between(0, 100_000), v.integer()))
+	}) satisfies Holds<Omit<Review, 'id'>>,
 	weekGoal: v.object({
 		title: text,
 		pct: between(0, 100),

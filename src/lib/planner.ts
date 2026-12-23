@@ -73,7 +73,13 @@ export type HabitDraft = Pick<Habit, 'name' | 'icon' | 'hue' | 'days'>;
 
 export const everyDay = [0, 1, 2, 3, 4, 5, 6];
 
-export type Milestone = { id: string; text: string; done: boolean };
+export type Milestone = {
+	id: string;
+	text: string;
+	done: boolean;
+	/** Free text that groups milestones, such as a month: "January" */
+	phase?: string;
+};
 
 /** A long-term goal. Its progress is the share of milestones that are done. */
 export type Goal = {
@@ -85,9 +91,52 @@ export type Goal = {
 	hue: Hue;
 	due?: string;
 	milestones: Milestone[];
+	/** Id of the Plan this goal belongs to */
+	plan?: string;
 };
 
 export type GoalDraft = Omit<Goal, 'id'>;
+
+// A plan: one goal for a stretch of time, such as 90 days, with the long-term goals that serve it.
+
+export type Outcome = { id: string; text: string; done: boolean };
+export type Parked = { id: string; text: string };
+
+export type Plan = {
+	id: string;
+	title: string;
+	/** The one thing the plan is for, in a sentence */
+	statement: string;
+	start: string;
+	end: string;
+	/** What is true when the plan has worked */
+	outcomes: Outcome[];
+	/** Ideas kept for after the plan */
+	parked: Parked[];
+};
+
+export type PlanDraft = Omit<Plan, 'id' | 'outcomes' | 'parked'>;
+
+/** The questions of the weekly review, in order. Change them here. */
+export const reviewQuestions = [
+	'What moved the one goal forward this week?',
+	'How many hours did I really put in?',
+	'How many people did I contact?',
+	'Did I stay inside my budget?',
+	'What is the single most important thing for next week?',
+] as const;
+
+/** A look back at one week: one answer per question, plus two numbers. */
+export type Review = {
+	id: string;
+	/** A day in the week it belongs to */
+	week: string;
+	answers: string[];
+	hours?: number;
+	contacted?: number;
+};
+
+export type ReviewDraft = Omit<Review, 'id' | 'week'>;
 
 export const progress = ({ milestones }: Pick<Goal, 'milestones'>) =>
 	milestones.length
@@ -301,6 +350,8 @@ export type Content = {
 	habits: Habit[];
 	goals: Goal[];
 	weekGoals: WeekGoal[];
+	plans: Plan[];
+	reviews: Review[];
 	journal: Entry[];
 	notes: Note[];
 	sessions: Session[];
@@ -711,6 +762,8 @@ export const emptyContent = (): Content => ({
 	habits: [],
 	goals: [],
 	weekGoals: [],
+	plans: [],
+	reviews: [],
 	journal: [],
 	notes: [],
 	sessions: [],
@@ -729,6 +782,8 @@ export const sampleContent = (today: string): Content => ({
 	habits: sampleHabits(today),
 	goals: sampleGoals(today),
 	weekGoals: sampleWeekGoals(today),
+	plans: [],
+	reviews: [],
 	journal: sampleJournal(today),
 	notes: sampleNotes(today),
 	sessions: sampleSessions(today),

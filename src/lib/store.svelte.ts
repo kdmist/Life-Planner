@@ -44,6 +44,12 @@ import {
 	type InvestmentDraft,
 	type Milestone,
 	type PlannerData,
+	type Outcome,
+	type Parked,
+	type Plan,
+	type PlanDraft,
+	type Review,
+	type ReviewDraft,
 	type Saving,
 	type SavingDraft,
 	type Session,
@@ -122,7 +128,7 @@ function load(today: string, account: Account | null): PlannerData & { sync: Syn
 function upgrade(data: PlannerData, today: string, firstMoney: boolean) {
 	data.settings = { ...defaultSettings, ...data.settings };
 	// Finances and study came later: a planner saved before has none of these lists.
-	const lists = ['transactions', 'budgets', 'debts', 'savings', 'investments', 'studies'] as const;
+	const lists = ['transactions', 'budgets', 'debts', 'savings', 'investments', 'studies', 'plans', 'reviews'] as const;
 	for (const list of lists) data[list] ??= [];
 	// Spending categories to start with, so the first expense has somewhere to go.
 	if (firstMoney && !data.budgets.length) data.budgets = sampleBudgets();
@@ -553,9 +559,107 @@ class Planner {
 		});
 	}
 
-	addMilestone(goal: Goal, text: string) {
+	addMilestone(goal: Goal, text: string, phase?: string) {
 		this.#change(`Added “${text}”`, () => {
-			goal.milestones.push({ id: newId(), text, done: false });
+			goal.milestones.push({ id: newId(), text, done: false, ...(phase && { phase }) });
+		});
+	}
+
+	// Plans
+
+	/** The plan that today falls in; otherwise the next one to start, otherwise the last one. */
+	plan = $derived.by(() => {
+		const { plans } = this.data;
+		const today = this.today;
+		return (
+			plans.find((p) => p.start <= today && today <= p.end) ??
+			plans.filter((p) => p.start > today).sort((a, b) => a.start.localeCompare(b.start))[0] ??
+			plans.toSorted((a, b) => b.end.localeCompare(a.end))[0] ??
+			null
+		);
+	});
+
+	goalsOf(plan: Plan) {
+		return this.data.goals.filter((g) => g.plan === plan.id);
+	}
+
+	addPlan(draft: PlanDraft) {
+		const id = newId();
+		this.#change(`Added “${draft.title}”`, () => {
+			this.data.plans.push({ ...draft, id, outcomes: [], parked: [] });
+		});
+		return id;
+	}
+
+	editPlan(plan: Plan, draft: PlanDraft) {
+		this.#change('Plan saved', () => Object.assign(this.#current(this.data.plans, plan), draft));
+	}
+
+	/** The goals stay, on their own again. */
+	deletePlan(plan: Plan) {
+		this.#change(`Deleted “${plan.title}”`, () => {
+			this.data.plans = this.data.plans.filter((p) => p.id !== plan.id);
+			for (const goal of this.data.goals) if (goal.plan === plan.id) goal.plan = undefined;
+		});
+	}
+
+	addOutcome(plan: Plan, text: string) {
+		this.#change(`Added “${text}”`, () => {
+			plan.outcomes.push({ id: newId(), text, done: false });
+		});
+	}
+
+	editOutcome(plan: Plan, outcome: Outcome, text: string) {
+		this.#change('Outcome saved', () => {
+			outcome.text = text;
+		});
+	}
+
+	toggleOutcome(outcome: Outcome) {
+		const { done, text } = outcome;
+		this.#change(done ? `“${text}” is open again` : `Reached “${text}”`, () => {
+			outcome.done = !done;
+		});
+	}
+
+	removeOutcome(plan: Plan, outcome: Outcome) {
+		this.#change(`Removed “${outcome.text}”`, () => {
+			plan.outcomes = plan.outcomes.filter((o) => o.id !== outcome.id);
+		});
+	}
+
+	addParked(plan: Plan, text: string) {
+		this.#change(`Parked “${text}”`, () => {
+			plan.parked.push({ id: newId(), text });
+		});
+	}
+
+	removeParked(plan: Plan, item: Parked) {
+		this.#change(`Removed “${item.text}”`, () => {
+			plan.parked = plan.parked.filter((p) => p.id !== item.id);
+		});
+	}
+
+	// Weekly reviews
+
+	reviewOf(day: string) {
+		return this.data.reviews.find((r) => sameWeek(r.week, day, this.weekStart));
+	}
+
+	/** Saves the review of the week `day` is in, making it if there is none yet. */
+	saveReview(day: string, draft: ReviewDraft) {
+		const found = this.reviewOf(day);
+		// Halfway through the week, so it stays in this week whichever day weeks start on.
+		const week = addDays(startOfWeek(day, this.weekStart), 3);
+		this.#change('Review saved', () => {
+			if (found) Object.assign(this.#current(this.data.reviews, found), draft);
+			else this.data.reviews.push({ ...draft, id: newId(), week });
+		});
+	}
+
+	deleteReview(review: Review) {
+		this.#change('Review deleted', () => {
+			this.data.reviews = this.data.reviews.filter((r) => r.id !== review.id);
 		});
 	}
 

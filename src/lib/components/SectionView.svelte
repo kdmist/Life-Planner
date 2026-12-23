@@ -10,6 +10,7 @@
 		title,
 		icon,
 		controls,
+		top,
 		aside,
 		asideFirst = false,
 		asideClass = '@4xl:w-82',
@@ -24,6 +25,8 @@
 		icon: IconName;
 		/** Goes next to the title */
 		controls?: Snippet;
+		/** A strip under the header, above both the main part and the panel */
+		top?: Snippet;
 		/** Panel on the right; below the main part, or above it with asideFirst, when there is no room */
 		aside?: Snippet;
 		asideFirst?: boolean;
@@ -95,6 +98,8 @@
 		{/if}
 		{@render controls?.()}
 	</div>
+
+	{@render top?.()}
 
 	<div
 		class={[

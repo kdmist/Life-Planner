@@ -9,8 +9,11 @@
 
 	let {
 		week = $bindable(),
-		onopen
-	}: { week: string; onopen: (goal: WeekGoal) => void } = $props();
+		onopen,
+		onreview
+	}: { week: string; onopen: (goal: WeekGoal) => void; onreview: (week: string) => void } = $props();
+
+	const reviewed = $derived(!!planner.reviewOf(week));
 
 	const list = $derived(planner.weekGoalsOf(week));
 	const weeksAway = $derived(
@@ -82,4 +85,10 @@
 			Bring over {unfinished.length} unfinished from the week before
 		</button>
 	{/if}
+
+	<div class="mt-3 border-t border-hairline pt-2.5">
+		<button class="{textButton} -ml-2 flex items-center gap-1.5" onclick={() => onreview(week)}>
+			{#if reviewed}<span class="text-green"><Icon name="check" size={13} stroke={2.6} /></span>Reviewed · open{:else}Weekly review{/if}
+		</button>
+	</div>
 </div>

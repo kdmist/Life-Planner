@@ -3,9 +3,12 @@
 	import SectionView from '../SectionView.svelte';
 	import GoalCard from './GoalCard.svelte';
 	import GoalEditor from './GoalEditor.svelte';
+	import PlanEditor from './PlanEditor.svelte';
+	import PlanStrip from './PlanStrip.svelte';
+	import ReviewEditor from './ReviewEditor.svelte';
 	import WeekGoalEditor from './WeekGoalEditor.svelte';
 	import WeekPanel from './WeekPanel.svelte';
-	import type { Goal, WeekGoal } from '#lib/planner.ts';
+	import type { Goal, Plan, WeekGoal } from '#lib/planner.ts';
 	import { planner } from '#lib/store.svelte.ts';
 	import { primaryButton } from '#lib/ui.ts';
 
@@ -18,7 +21,11 @@
 		onclose?: () => void;
 	} = $props();
 
-	type Editor = { kind: 'goal'; goal?: Goal } | { kind: 'week'; goal: WeekGoal };
+	type Editor =
+		| { kind: 'goal'; goal?: Goal }
+		| { kind: 'week'; goal: WeekGoal }
+		| { kind: 'plan'; plan?: Plan }
+		| { kind: 'review'; week: string };
 
 	function find(id?: string): Editor | null {
 		const goal = planner.data.goals.find((g) => g.id === id);
@@ -51,6 +58,14 @@
 		</button>
 	{/snippet}
 
+	{#snippet top()}
+		<PlanStrip
+			plan={planner.plan}
+			oncreate={() => (editor = { kind: 'plan' })}
+			onedit={(plan) => (editor = { kind: 'plan', plan })}
+		/>
+	{/snippet}
+
 	{#snippet aside()}
 		{#if editor}
 			{#key editor}
@@ -64,6 +79,37 @@
 						}}
 						ondelete={() => {
 							planner.deleteWeekGoal(goal);
+							close();
+						}}
+						oncancel={close}
+					/>
+				{:else if editor.kind === 'plan'}
+					{const plan = $derived(editor.plan)}
+					<PlanEditor
+						{plan}
+						onsave={(draft) => {
+							if (plan) planner.editPlan(plan, draft);
+							else planner.addPlan(draft);
+							close();
+						}}
+						ondelete={() => {
+							if (plan) planner.deletePlan(plan);
+							close();
+						}}
+						oncancel={close}
+					/>
+				{:else if editor.kind === 'review'}
+					{const reviewed = $derived(editor.week)}
+					{const review = $derived(planner.reviewOf(reviewed))}
+					<ReviewEditor
+						week={reviewed}
+						{review}
+						onsave={(draft) => {
+							planner.saveReview(reviewed, draft);
+							close();
+						}}
+						ondelete={() => {
+							if (review) planner.deleteReview(review);
 							close();
 						}}
 						oncancel={close}
@@ -86,7 +132,11 @@
 				{/if}
 			{/key}
 		{:else}
-			<WeekPanel bind:week onopen={(goal) => (editor = { kind: 'week', goal })} />
+			<WeekPanel
+				bind:week
+				onopen={(goal) => (editor = { kind: 'week', goal })}
+				onreview={(day) => (editor = { kind: 'review', week: day })}
+			/>
 		{/if}
 	{/snippet}
 
@@ -96,7 +146,7 @@
 			{#each planner.data.goals as goal (goal.id)}
 				<GoalCard
 					{goal}
-					active={editor?.goal?.id === goal.id}
+					active={editor?.kind === 'goal' && editor.goal?.id === goal.id}
 					onopen={() => (editor = { kind: 'goal', goal })}
 				/>
 			{:else}

@@ -198,9 +198,13 @@ test('every kind of item survives the trip', async () => {
 	const user = await person();
 	const data = { ...sampleContent('2026-12-23'), settings: { ...defaultSettings, avatar: 'red' as const, photo: 'data:image/webp;base64,AAAA' } };
 	data.tags = [...data.tags, { name: 'Garden & café', hue: 'teal' }];
+	data.plans = [{ id: 'p1', title: 'Q1', statement: 'First freelance income', start: '2027-01-01', end: '2027-03-31', outcomes: [{ id: 'o1', text: 'Moved out', done: false }], parked: [{ id: 'k1', text: 'Compiler in Go' }] }];
+	data.reviews = [{ id: 'r1', week: '2026-12-23', answers: ['a', 'b', 'c', 'd', 'e'], hours: 10.5, contacted: 5 }];
+	data.goals[0].plan = 'p1';
+	data.goals[0].milestones[0].phase = 'January';
 	const items = diff(new Map(), toItems(data));
 	const kinds = new Set(items.map((i) => i.kind));
-	expect(kinds.size).toBe(17);
+	expect(kinds.size).toBe(19);
 	const received = new Map<string, unknown>();
 	for (let i = 0; i < items.length; i += limits.changes) {
 		const batch = items.slice(i, i + limits.changes).map((item) => ({ ...item, editedAt: now }));
