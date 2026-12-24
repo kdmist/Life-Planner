@@ -14,6 +14,7 @@
 	import NotesView from '#lib/components/notes/NotesView.svelte';
 	import SettingsView from '#lib/components/settings/SettingsView.svelte';
 	import TasksView from '#lib/components/tasks/TasksView.svelte';
+	import { draft } from '#lib/draft.ts';
 	import type { Section } from '#lib/open.ts';
 	import { planner } from '#lib/store.svelte.ts';
 	import { sync } from '#lib/sync.svelte.ts';
@@ -33,7 +34,7 @@
 		settings: { label: 'Settings', View: SettingsView }
 	};
 
-	const onclose = () => history.back();
+	const onclose = () => draft.leave(() => history.back());
 
 	onMount(() => sync.start());
 

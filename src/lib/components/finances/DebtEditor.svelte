@@ -30,15 +30,16 @@
 	let settled = $state(start?.settled ?? false);
 	let note = $state(start?.note ?? '');
 	let tried = $state(false);
+	const overpaid = $derived(!settled && !!total && (paid ?? 0) > total);
 
 	function submit() {
 		tried = true;
-		if (!person.trim() || !total) return;
+		if (!person.trim() || !total || overpaid) return;
 		onsave({
 			person: person.trim(),
 			direction,
 			total,
-			paid: settled ? total : Math.min(paid ?? 0, total),
+			paid: settled ? total : (paid ?? 0),
 			due: due || undefined,
 			settled: settled || undefined,
 			note: note.trim() || undefined
@@ -85,7 +86,12 @@
 		{/if}
 	</div>
 
-	<MoneyInput label="Paid so far" bind:value={paid} placeholder="0" />
+	<div>
+		<MoneyInput label="Paid so far" bind:value={paid} placeholder="0" />
+		{#if tried && overpaid}
+			<p class={fieldError} role="alert">Paid can’t be more than the total.</p>
+		{/if}
+	</div>
 
 	<div>
 		<label class={fieldLabel} for="debt-due">Due</label>

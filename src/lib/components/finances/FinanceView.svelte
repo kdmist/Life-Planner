@@ -14,7 +14,7 @@
 	import { formatDay, relativeDay, sameMonth, shiftMonth } from '#lib/dates.ts';
 	import { hue } from '#lib/hue.ts';
 	import { isShortcut } from '#lib/keys.ts';
-	import { formatMoney, inMonth, pct, remaining, spent, sum } from '#lib/money.ts';
+	import { formatMoney, inMonth, parseAmount, pct, remaining, spent, sum } from '#lib/money.ts';
 	import {
 		investmentTypes,
 		keptIns,
@@ -25,6 +25,7 @@
 		type Transaction,
 		type TransactionDraft
 	} from '#lib/planner.ts';
+	import { draft } from '#lib/draft.ts';
 	import { planner } from '#lib/store.svelte.ts';
 	import { addLine, iconButton, primaryButton, tab as tabClass, tabBar, textButton } from '#lib/ui.ts';
 
@@ -75,6 +76,8 @@
 	const money = (cents: number) => formatMoney(cents, currency);
 	const thisMonth = $derived(sameMonth(month, planner.today));
 	const close = () => (editor = null);
+	/** Opens an item, or closes the panel, after asking when a form would lose what was typed. */
+	const show = (next: Editor | null) => draft.leave(() => (editor = next));
 
 	/** A new expense starts with the last category used, today, and the last way of paying. */
 	const blank = (title = '', amount = 0): TransactionDraft => {
@@ -89,16 +92,16 @@
 		};
 	};
 
-	const create = () => {
-		editor =
+	const create = () =>
+		show(
 			tab === 'Log'
 				? { kind: 'transaction', draft: blank() }
 				: tab === 'Budgets'
 					? { kind: 'budget' }
 					: tab === 'Debts'
 						? { kind: 'debt' }
-						: { kind: 'saving' };
-	};
+						: { kind: 'saving' }
+		);
 	const newLabel = $derived(
 		{ Log: 'New expense', Budgets: 'New category', Debts: 'New debt', Growing: 'New saving' }[tab]
 	);
@@ -108,12 +111,10 @@
 		e.preventDefault();
 		const text = quick.trim();
 		if (!text) return;
-		const match = text.match(/^(\d+(?:[.,]\d{1,2})?)\s+(.+)$/);
-		if (match) {
-			planner.addTransaction(blank(match[2].trim(), Math.round(Number(match[1].replace(',', '.')) * 100)));
-		} else {
-			editor = { kind: 'transaction', draft: blank(text) };
-		}
+		const match = text.match(/^(\S+)\s+(.+)$/);
+		const amount = match ? parseAmount(match[1]) : null;
+		if (match && amount) planner.addTransaction(blank(match[2].trim(), amount));
+		else show({ kind: 'transaction', draft: blank(text) });
 		quick = '';
 	}
 
@@ -324,7 +325,7 @@
 					<TransactionRow
 						{transaction}
 						active={editor?.kind === 'transaction' && editor.transaction?.id === transaction.id}
-						onopen={() => (editor = { kind: 'transaction', draft: transaction, transaction })}
+						onopen={() => show({ kind: 'transaction', draft: transaction, transaction })}
 					/>
 				{/each}
 			</ul>
@@ -348,7 +349,7 @@
 					<li class={editor?.kind === 'budget' && editor.budget?.id === budget.id ? 'bg-purple/15' : ''}>
 						<button
 							class="flex w-full items-center gap-3.5 px-1 py-3.5 text-left -outline-offset-2 hover:bg-over/3"
-							onclick={() => (editor = { kind: 'budget', budget })}
+							onclick={() => show({ kind: 'budget', budget })}
 						>
 							<span class="size-2.5 shrink-0 rounded-full bg-(--c)" style={hue(budget.hue)}></span>
 							<span class="min-w-0 flex-1">
@@ -380,7 +381,7 @@
 					</li>
 				{/if}
 			</ul>
-			<button class="{addLine} mt-2" onclick={() => (editor = { kind: 'budget' })}>
+			<button class="{addLine} mt-2" onclick={() => show({ kind: 'budget' })}>
 				<Icon name="plus" size={14} />Add category
 			</button>
 		</div>
@@ -398,7 +399,7 @@
 						<Checkbox checked={!!debt.settled} label="Settled: {debt.person}" onchange={() => planner.toggleDebt(debt)} />
 						<button
 							class="flex min-h-13 min-w-0 flex-1 items-center gap-3 py-2.5 pl-2 text-left -outline-offset-2"
-							onclick={() => (editor = { kind: 'debt', debt })}
+							onclick={() => show({ kind: 'debt', debt })}
 						>
 							<span class="min-w-0 flex-1">
 								<span class={['block text-[13.5px] wrap-anywhere', debt.settled && 'text-muted line-through']}>{debt.person}</span>
@@ -437,7 +438,7 @@
 					<li class={editor?.kind === 'saving' && editor.saving?.id === saving.id ? 'bg-purple/15' : ''}>
 						<button
 							class="flex w-full items-center gap-3.5 px-1 py-3 text-left -outline-offset-2 hover:bg-over/3"
-							onclick={() => (editor = { kind: 'saving', saving })}
+							onclick={() => show({ kind: 'saving', saving })}
 						>
 							<Ring pct={done} color={done >= 100 ? 'green' : 'blue'} class="size-11">
 								<span class="text-[10.5px] font-semibold tabular-nums">{done}%</span>
@@ -456,7 +457,7 @@
 					<li class="py-3 text-[13px] text-muted">What are you putting aside for, and where?</li>
 				{/each}
 			</ul>
-			<button class="{addLine} mt-2" onclick={() => (editor = { kind: 'saving' })}>
+			<button class="{addLine} mt-2" onclick={() => show({ kind: 'saving' })}>
 				<Icon name="plus" size={14} />Add saving
 			</button>
 
@@ -467,7 +468,7 @@
 					<li class={editor?.kind === 'investment' && editor.investment?.id === investment.id ? 'bg-purple/15' : ''}>
 						<button
 							class="flex w-full items-center gap-3.5 px-1 py-3 text-left -outline-offset-2 hover:bg-over/3"
-							onclick={() => (editor = { kind: 'investment', investment })}
+							onclick={() => show({ kind: 'investment', investment })}
 						>
 							<span class={['grid size-8.5 shrink-0 place-items-center rounded-[9px] text-white', gain < 0 ? 'bg-red' : 'bg-green']}>
 								<Icon name={gain < 0 ? 'arrowDown' : 'trendingUp'} />
@@ -492,7 +493,7 @@
 					<li class="py-3 text-[13px] text-muted">What you have invested, and what it is worth now.</li>
 				{/each}
 			</ul>
-			<button class="{addLine} mt-2" onclick={() => (editor = { kind: 'investment' })}>
+			<button class="{addLine} mt-2" onclick={() => show({ kind: 'investment' })}>
 				<Icon name="plus" size={14} />Add investment
 			</button>
 			{#if planner.data.savings.length || planner.data.investments.length}

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { IconName } from '#lib/icons.ts';
+	import { draft } from '#lib/draft.ts';
 	import { isShortcut } from '#lib/keys.ts';
 	import CloseButton from './CloseButton.svelte';
 	import Icon from './Icon.svelte';
@@ -44,9 +45,10 @@
 	} = $props();
 
 	function onkeydown(e: KeyboardEvent) {
+		if (e.defaultPrevented) return;
 		if (e.key === 'Escape' && back) {
 			e.preventDefault();
-			back();
+			draft.leave(back);
 		} else if (e.key === 'n' && oncreate && !editing && isShortcut(e)) {
 			e.preventDefault();
 			oncreate();

@@ -8,6 +8,7 @@
 	import { addDays, formatDay, formatWeek, sameMonth, shiftMonth, weekOf } from '#lib/dates.ts';
 	import type { EventDraft, Occurrence } from '#lib/events.ts';
 	import { isShortcut } from '#lib/keys.ts';
+	import { draft } from '#lib/draft.ts';
 	import { planner } from '#lib/store.svelte.ts';
 	import { iconButton, primaryButton } from '#lib/ui.ts';
 
@@ -57,16 +58,21 @@
 	}
 
 	function select(day: string) {
-		selected = day;
-		if (view === 'Day') anchor = day;
-		editor = null;
+		draft.leave(() => {
+			selected = day;
+			if (view === 'Day') anchor = day;
+			editor = null;
+		});
 	}
+
+	/** Opens an event, after asking when a form would lose what was typed. */
+	const edit = (next: Editor) => draft.leave(() => (editor = next));
 
 	function create(day = selected, start?: number) {
 		selected = day;
 		const nextHour = day === planner.today ? Math.min(22, planner.now.getHours() + 1) : 9;
 		const from = start ?? nextHour * 60;
-		editor = {
+		edit({
 			draft: {
 				title: '',
 				date: day,
@@ -75,12 +81,12 @@
 				hue: 'purple',
 				repeat: 'none'
 			}
-		};
+		});
 	}
 
 	function open(occurrence: Occurrence) {
 		selected = occurrence.day;
-		editor = { draft: { ...occurrence.event, date: occurrence.day }, occurrence };
+		edit({ draft: { ...occurrence.event, date: occurrence.day }, occurrence });
 	}
 
 	function onkeydown(e: KeyboardEvent) {

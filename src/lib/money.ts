@@ -62,3 +62,16 @@ export const pct = (part: Money, whole: Money) =>
 
 /** The month before or after, as a day key, keeping today when landing in its month */
 export { shiftMonth } from '#lib/dates.ts';
+
+/**
+ * An amount as people type it: "1250", "1,250", "1,250.50" or "12,50" (a decimal comma), in cents.
+ * Empty gives undefined; anything that is not a plain positive amount gives null.
+ */
+export function parseAmount(text: string): Money | null | undefined {
+	let s = text.replace(/\s/g, '');
+	if (!s) return undefined;
+	// A comma followed by exactly three digits separates thousands; one that is left is a decimal comma.
+	s = s.replace(/,(?=\d{3}(?!\d))/g, '').replace(',', '.');
+	if (!/^\d+(\.\d{1,2})?$/.test(s)) return null;
+	return toCents(Number(s));
+}

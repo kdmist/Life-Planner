@@ -8,6 +8,7 @@
 	import { isPlanned, streaks } from '#lib/habits.ts';
 	import { hue } from '#lib/hue.ts';
 	import type { Habit } from '#lib/planner.ts';
+	import { draft } from '#lib/draft.ts';
 	import { planner } from '#lib/store.svelte.ts';
 	import { iconButton, primaryButton } from '#lib/ui.ts';
 
@@ -30,7 +31,9 @@
 	const days = $derived(daysOfMonth(month));
 	const thisMonth = $derived(sameMonth(month, planner.today));
 	const close = () => (editor = null);
-	const create = () => (editor = {});
+	/** Opens an item, or closes the panel, after asking when a form would lose what was typed. */
+	const show = (next: Editor | null) => draft.leave(() => (editor = next));
+	const create = () => show({});
 
 	/** Where the month does not fit, start at today instead of the 1st. */
 	const showToday = (el: HTMLElement) => {
@@ -149,7 +152,7 @@
 											'flex w-36 items-center gap-2.5 py-3 pr-2 pl-4.5 text-left -outline-offset-2 hover:bg-over/3 @xl:w-44',
 											active && 'bg-purple/15'
 										]}
-										onclick={() => (editor = { habit })}
+										onclick={() => show({ habit })}
 									>
 										<Tile icon={habit.icon} color={habit.hue} />
 										<span class="min-w-0">

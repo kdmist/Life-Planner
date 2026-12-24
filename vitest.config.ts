@@ -28,7 +28,7 @@ export default defineConfig({
 				test: {
 					name: 'browser',
 					environment: 'happy-dom',
-					include: ['tests/items.test.ts', 'tests/devices.test.ts']
+					include: ['tests/items.test.ts', 'tests/money.test.ts', 'tests/devices.test.ts']
 				}
 			}
 		]

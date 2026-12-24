@@ -9,6 +9,7 @@
 	import WeekGoalEditor from './WeekGoalEditor.svelte';
 	import WeekPanel from './WeekPanel.svelte';
 	import type { Goal, Plan, WeekGoal } from '#lib/planner.ts';
+	import { draft } from '#lib/draft.ts';
 	import { planner } from '#lib/store.svelte.ts';
 	import { primaryButton } from '#lib/ui.ts';
 
@@ -40,7 +41,9 @@
 	let week = $state(planner.today);
 
 	const close = () => (editor = null);
-	const create = () => (editor = { kind: 'goal' });
+	/** Opens an item, or closes the panel, after asking when a form would lose what was typed. */
+	const show = (next: Editor | null) => draft.leave(() => (editor = next));
+	const create = () => show({ kind: 'goal' });
 </script>
 
 <SectionView
@@ -61,8 +64,8 @@
 	{#snippet top()}
 		<PlanStrip
 			plan={planner.plan}
-			oncreate={() => (editor = { kind: 'plan' })}
-			onedit={(plan) => (editor = { kind: 'plan', plan })}
+			oncreate={() => show({ kind: 'plan' })}
+			onedit={(plan) => show({ kind: 'plan', plan })}
 		/>
 	{/snippet}
 
@@ -134,8 +137,8 @@
 		{:else}
 			<WeekPanel
 				bind:week
-				onopen={(goal) => (editor = { kind: 'week', goal })}
-				onreview={(day) => (editor = { kind: 'review', week: day })}
+				onopen={(goal) => show({ kind: 'week', goal })}
+				onreview={(day) => show({ kind: 'review', week: day })}
 			/>
 		{/if}
 	{/snippet}
@@ -147,7 +150,7 @@
 				<GoalCard
 					{goal}
 					active={editor?.kind === 'goal' && editor.goal?.id === goal.id}
-					onopen={() => (editor = { kind: 'goal', goal })}
+					onopen={() => show({ kind: 'goal', goal })}
 				/>
 			{:else}
 				<li class="py-10 text-center text-[13.5px] text-muted @5xl:col-span-2">

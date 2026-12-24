@@ -5,6 +5,7 @@
 	import StudyEditor from './StudyEditor.svelte';
 	import StudySummary from './StudySummary.svelte';
 	import { studyProgress, type Study } from '#lib/planner.ts';
+	import { draft } from '#lib/draft.ts';
 	import { planner } from '#lib/store.svelte.ts';
 	import { primaryButton } from '#lib/ui.ts';
 
@@ -23,7 +24,9 @@
 	let editor = $state.raw<Editor | null>(first ? { study: first } : null);
 
 	const close = () => (editor = null);
-	const create = () => (editor = {});
+	/** Opens an item, or closes the panel, after asking when a form would lose what was typed. */
+	const show = (next: Editor | null) => draft.leave(() => (editor = next));
+	const create = () => show({});
 
 	/** What is being studied first, then what is planned, then what is done. */
 	const order = { studying: 0, planned: 1, done: 2 };
@@ -75,7 +78,7 @@
 	<div class="p-4.5">
 		<ul class="grid items-start gap-3.5 @5xl:grid-cols-2">
 			{#each studies as study (study.id)}
-				<StudyCard {study} active={editor?.study?.id === study.id} onopen={() => (editor = { study })} />
+				<StudyCard {study} active={editor?.study?.id === study.id} onopen={() => show({ study })} />
 			{:else}
 				<li class="py-10 text-center text-[13.5px] text-muted @5xl:col-span-2">
 					No study areas yet. What do you want to learn, and from what?

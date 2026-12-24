@@ -8,6 +8,7 @@
 	import { addDays, relativeDay } from '#lib/dates.ts';
 	import { isShortcut } from '#lib/keys.ts';
 	import type { Priority, Task, TaskDraft } from '#lib/planner.ts';
+	import { draft } from '#lib/draft.ts';
 	import { byPriority, planner } from '#lib/store.svelte.ts';
 	import { primaryButton, textButton } from '#lib/ui.ts';
 
@@ -136,9 +137,11 @@
 	}
 
 	function setTab(next: Tab) {
-		tab = next;
-		query = '';
-		editor = null;
+		draft.leave(() => {
+			tab = next;
+			query = '';
+			editor = null;
+		});
 	}
 
 	function clearFilters() {
@@ -160,7 +163,9 @@
 		action();
 	}
 
-	const create = () => (editor = { draft: blank() });
+	/** Opens a task, or closes the panel, after asking when a form would lose what was typed. */
+	const show = (next: Editor | null) => draft.leave(() => (editor = next));
+	const create = () => show({ draft: blank() });
 
 	/** Escape leaves the form or the search first; the next one closes the window. */
 	const back = $derived(
@@ -275,7 +280,7 @@
 					{task}
 					active={editor?.task?.id === task.id}
 					showDue={!!group.showDue}
-					onopen={() => (editor = { draft: task, task })}
+					onopen={() => show({ draft: task, task })}
 				/>
 			{/each}
 		</ul>
